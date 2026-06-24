@@ -10,6 +10,10 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --color-p5-black: #0d0d0d;
+  --color-p5-red: #d92323;
+  --color-p5-maroon: #732424;
+  --color-p5-gray: #7b7b7b;
 }
 
 @media (prefers-color-scheme: dark) {
