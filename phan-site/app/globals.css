@@ -16,6 +16,12 @@
   --color-p5-gray: #7b7b7b;
 }
 
+@layer utilities {
+  .text-stroke-black {
+    -webkit-text-stroke: 0.5px var(--color-p5-black);
+  }
+}
+
 @media (prefers-color-scheme: dark) {
   :root {
     --background: #0a0a0a;
