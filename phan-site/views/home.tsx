@@ -1,9 +1,11 @@
 export default function HomeView() {
   return (
-    <div className="flex flex-col flex-1 w-full h-full pt-8">
+    <div className="flex flex-col flex-1 w-full h-full pt-8 gap-4">
       <Header />
-      <Greeting />
-      <Nav />
+      <div className="flex flex-row gap-2 px-2">
+        <Nav />
+        <Greeting />
+      </div>
     </div>
   );
 }
@@ -21,27 +23,29 @@ function Header() {
 
 function Greeting() {
   return (
-    <>
-      <p>Welcome to the Phantom Thief Channel!</p>
-      <p>
+    <div className="flex flex-col w-[66%] gap-2">
+      <p className="text-lg text-center border-b-2 border-b-p5-red p-2">
+        Welcome to the Phantom Thief Channel!
+      </p>
+      <p className="text-center">
         This is a fan site for those who support the Phantom Thieves of Hearts
         and wish for action!
       </p>
-      <p>
+      <p className="text-xs opacity-25 text-center">
         I probably don't have to say this, but the Phantom Thieves don't
         actually exist, so don't use this forum in the same way the characters
         do in the game.
       </p>
-    </>
+    </div>
   );
 }
 
 function Nav() {
   return (
-    <>
+    <div className="flex flex-col w-[33%]">
       <button>Profile</button>
       <button>Forum</button>
       <button>Survey</button>
-    </>
+    </div>
   );
 }
