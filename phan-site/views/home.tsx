@@ -1,3 +1,5 @@
+import Button from "@/components/button";
+
 export default function HomeView() {
   return (
     <div className="flex flex-col flex-1 w-full h-full pt-8 gap-4">
@@ -43,6 +45,7 @@ function Greeting() {
 function Nav() {
   return (
     <div className="flex flex-col w-[33%]">
+      <Button></Button>
       <button>Profile</button>
       <button>Forum</button>
       <button>Survey</button>
