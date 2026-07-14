@@ -2,8 +2,6 @@
 <!-- Created with Inkscape (http://www.inkscape.org/) -->
 
 <svg
-   width="114.88096mm"
-   height="46.76199mm"
    viewBox="0 0 114.88096 46.76199"
    version="1.1"
    id="svg1"
@@ -13,7 +11,9 @@
    xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
    xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
    xmlns="http://www.w3.org/2000/svg"
-   xmlns:svg="http://www.w3.org/2000/svg">
+   xmlns:svg="http://www.w3.org/2000/svg"
+   preserveAspectRatio="none"
+   >
   <sodipodi:namedview
      id="namedview1"
      pagecolor="#505050"

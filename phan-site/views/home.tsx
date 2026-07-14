@@ -45,8 +45,7 @@ function Greeting() {
 function Nav() {
   return (
     <div className="flex flex-col w-[33%]">
-      <Button></Button>
-      <button>Profile</button>
+      <Button>Profile</Button>
       <button>Forum</button>
       <button>Survey</button>
     </div>
