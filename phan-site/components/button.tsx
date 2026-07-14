@@ -1,4 +1,5 @@
 import P5ButtonBackground from "@/assets/P5ButtonBackground";
+import { cn } from "@/utilities/cn";
 
 interface buttonProps extends React.ComponentPropsWithoutRef<"button"> {
   bordered?: boolean;
@@ -6,12 +7,13 @@ interface buttonProps extends React.ComponentPropsWithoutRef<"button"> {
 
 export default function Button({
   bordered = true,
+  className,
   children,
   ...props
 }: buttonProps) {
   return (
     <button
-      className="flex relative justify-center items-center p-2"
+      className={cn("flex relative justify-center items-center p-2", className)}
       {...props}
     >
       <P5ButtonBackground
