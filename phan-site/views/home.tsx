@@ -44,10 +44,10 @@ function Greeting() {
 
 function Nav() {
   return (
-    <div className="flex flex-col w-[33%]">
-      <Button>Profile</Button>
-      <button>Forum</button>
-      <button>Survey</button>
+    <div className="flex flex-col w-[33%] gap-4">
+      <Button className="w-[75%]">Profile</Button>
+      <Button className="w-[75%] ml-8">Forum</Button>
+      <Button className="w-[75%] ml-1">Survey</Button>
     </div>
   );
 }
