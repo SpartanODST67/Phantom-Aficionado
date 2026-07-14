@@ -1,13 +1,18 @@
 import Button from "@/components/button";
+import P5TriangleRight from "@/assets/P5TriangleRight.svg";
 
 export default function HomeView() {
   return (
-    <div className="flex flex-col flex-1 w-full h-full pt-8 gap-4">
-      <Header />
-      <div className="flex flex-row gap-2 px-2">
-        <Nav />
-        <Greeting />
+    <div className="flex flex-1 relative w-full h-full overflow-hidden">
+      <div className="flex flex-col flex-1 w-full h-full pt-8 gap-4 z-1">
+        <Header />
+        <div className="flex flex-row gap-2 px-2">
+          <Nav />
+          <Greeting />
+        </div>
       </div>
+      <P5TriangleRight className="absolute -top-45 -right-30 w-[150vw] aspect-9/10 -skew-5" />
+      <P5TriangleRight className="absolute -bottom-35 -right-20 w-[150vw] aspect-9/10 rotate-190" />
     </div>
   );
 }
@@ -26,7 +31,7 @@ function Header() {
 function Greeting() {
   return (
     <div className="flex flex-col w-[66%] gap-2">
-      <p className="text-lg text-center border-b-2 border-b-p5-red p-2">
+      <p className="text-lg text-center border-b-2 border-b-p5-maroon p-2">
         Welcome to the Phantom Thief Channel!
       </p>
       <p className="text-center">

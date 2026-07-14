@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   viewBox="0 0 197.39484 227.93193"
+   version="1.1"
+   id="svg1"
+   inkscape:export-filename="P5Triangle.svg"
+   inkscape:export-xdpi="96"
+   inkscape:export-ydpi="96"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg"
+   preserveAspectRatio="none">
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#505050"
+     bordercolor="#eeeeee"
+     borderopacity="1"
+     inkscape:showpageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#505050"
+     inkscape:document-units="mm">
+    <inkscape:page
+       x="-7.9609682e-22"
+       y="0"
+       width="197.39484"
+       height="227.93193"
+       id="page2"
+       margin="0"
+       bleed="0" />
+  </sodipodi:namedview>
+  <defs
+     id="defs1" />
+  <g
+     inkscape:label="Layer 1"
+     inkscape:groupmode="layer"
+     id="layer1"
+     transform="translate(30.680434,-15.899621)">
+    <path
+       sodipodi:type="star"
+       style="fill:#d92323;fill-opacity:1;stroke-width:0.264583"
+       id="path2"
+       inkscape:flatsided="true"
+       sodipodi:sides="3"
+       sodipodi:cx="61.090557"
+       sodipodi:cy="55.711514"
+       sodipodi:r1="131.59656"
+       sodipodi:r2="63.490391"
+       sodipodi:arg1="-1.5707963"
+       sodipodi:arg2="-0.52359888"
+       inkscape:rounded="0"
+       inkscape:randomized="0"
+       d="M 61.090561,-75.885044 175.05652,121.5098 l -227.931927,-1e-5 z"
+       inkscape:transform-center-x="51.952907"
+       inkscape:transform-center-y="5.1502876"
+       transform="rotate(30,-57.370034,167.10406)" />
+  </g>
+</svg>
