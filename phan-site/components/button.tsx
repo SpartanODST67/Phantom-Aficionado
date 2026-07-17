@@ -1,4 +1,5 @@
 import P5ButtonBackground from "@/assets/P5ButtonBackground";
+import { gothic } from "@/fonts/fonts";
 import { cn } from "@/utilities/cn";
 
 interface buttonProps extends React.ComponentPropsWithoutRef<"button"> {
@@ -13,7 +14,10 @@ export default function Button({
 }: buttonProps) {
   return (
     <button
-      className={cn("flex relative justify-center items-center p-2", className)}
+      className={cn(
+        `flex relative justify-center items-center p-2 ${gothic.className}`,
+        className,
+      )}
       {...props}
     >
       <P5ButtonBackground

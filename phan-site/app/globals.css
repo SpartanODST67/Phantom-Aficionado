@@ -8,8 +8,9 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-arsenal);
   --font-mono: var(--font-geist-mono);
+  --font-header: var(--font-gothic);
   --color-p5-black: #0d0d0d;
   --color-p5-red: #d92323;
   --color-p5-maroon: #732424;
@@ -18,7 +19,7 @@
 
 @layer utilities {
   .text-stroke-black {
-    -webkit-text-stroke: 0.5px var(--color-p5-black);
+    -webkit-text-stroke: 1px var(--color-p5-black);
   }
 }
 
