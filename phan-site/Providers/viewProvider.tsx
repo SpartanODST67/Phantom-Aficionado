@@ -11,6 +11,7 @@ import {
 
 export enum View {
   Home = "Home",
+  Survey = "Survey",
 }
 
 const ViewContext = createContext<
@@ -18,7 +19,7 @@ const ViewContext = createContext<
 >(null);
 
 export default function ViewProvider({ children }: PropsWithChildren<object>) {
-  const viewState = useState(View.Home);
+  const viewState = useState(View.Survey);
 
   return <ViewContext value={viewState}>{children}</ViewContext>;
 }

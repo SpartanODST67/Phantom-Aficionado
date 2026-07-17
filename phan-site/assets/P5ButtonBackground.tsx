@@ -1,6 +1,5 @@
 import Persona5Button from "./Persona5Button.svg";
 import Persona5ButtonBordered from "./Persona5ButtonBackground.svg";
-
 interface P5ButtonProps extends React.ComponentPropsWithoutRef<"svg"> {
   bordered?: boolean;
 }

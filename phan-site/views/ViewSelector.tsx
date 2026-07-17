@@ -3,6 +3,7 @@
 import { useViewContext, View } from "@/Providers/viewProvider";
 import { useMemo } from "react";
 import HomeView from "./home";
+import SurveyView from "./survey";
 
 export default function ActiveView() {
   const [view] = useViewContext();
@@ -12,6 +13,8 @@ export default function ActiveView() {
       default:
       case View.Home:
         return <HomeView />;
+      case View.Survey:
+        return <SurveyView />;
     }
   }, [view]);
 
