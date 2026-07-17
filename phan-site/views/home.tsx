@@ -4,9 +4,9 @@ import P5TriangleRight from "@/assets/P5TriangleRight.svg";
 export default function HomeView() {
   return (
     <div className="flex flex-1 relative w-full h-full overflow-hidden">
-      <div className="flex flex-col flex-1 w-full h-full pt-8 gap-4 z-1">
+      <div className="flex flex-col flex-1 w-full h-full mt-28 gap-8 z-1">
         <Header />
-        <div className="flex flex-row gap-2 px-2">
+        <div className="flex flex-row gap-8 px-2">
           <Nav />
           <Greeting />
         </div>
@@ -19,12 +19,12 @@ export default function HomeView() {
 
 function Header() {
   return (
-    <div className="flex flex-col items-center w-full text-4xl text-stroke-black md:text-6xl">
+    <div className="flex flex-col items-center w-full text-4xl text-stroke-black xs:text-5xl md:text-6xl">
       <h1>
         <span className="text-p5-maroon font-header">Phantom</span>{" "}
-        <span className="text-white font-header">Thief</span>
+        <span className="text-white text-center font-header">Thief</span>
       </h1>
-      <h2 className="text-cyan-400 font-header">Request Channel</h2>
+      <h2 className="text-cyan-400 font-header text-center">Request Channel</h2>
     </div>
   );
 }

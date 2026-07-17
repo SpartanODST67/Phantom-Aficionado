@@ -15,6 +15,7 @@
   --color-p5-red: #d92323;
   --color-p5-maroon: #732424;
   --color-p5-gray: #7b7b7b;
+  --breakpoint-xs: 26rem;
 }
 
 @layer utilities {
