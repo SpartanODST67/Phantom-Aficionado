@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { arsenal, bangers, geistMono, gothic } from "@/fonts/fonts";
 import "./globals.css";
-import RootProvider from "@/Providers/rootProvider";
 
 export const metadata: Metadata = {
   title: "Phantom Aficionado",
@@ -22,7 +21,9 @@ export default function RootLayout({
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
       </head>
       <body className="min-h-full flex flex-col">
-        <RootProvider>{children}</RootProvider>
+        <div className="flex flex-col flex-1 items-center justify-center font-sans bg-p5-black">
+          {children}
+        </div>
       </body>
     </html>
   );

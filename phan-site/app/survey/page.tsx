@@ -1,3 +1,5 @@
+"use client";
+
 import P5TriangleRight from "@/assets/P5TriangleRight.svg";
 import P5Trapezoid from "@/assets/P5Trapezoid.svg";
 import { useEffect, useState } from "react";
