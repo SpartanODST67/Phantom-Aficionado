@@ -7,9 +7,9 @@ export default function SurveyView() {
       <div className="flex flex-col flex-1 w-screen h-screen items-center justify-between pt-28 pb-14 z-1">
         <h1>Questionnaire</h1>
         <Question />
-        <Answer />
-        <ResponsePercentage />
-        <Response />
+        <YesPercentage />
+        <PercentageBar />
+        <SampleResponse />
         <ResponseInput />
         <Nav />
       </div>
@@ -23,15 +23,15 @@ function Question() {
   return <h1>Question!</h1>;
 }
 
-function Answer() {
+function YesPercentage() {
   return <h1>A</h1>;
 }
 
-function ResponsePercentage() {
+function PercentageBar() {
   return <h1>Percentage</h1>;
 }
 
-function Response() {
+function SampleResponse() {
   return <p>Response</p>;
 }
 
