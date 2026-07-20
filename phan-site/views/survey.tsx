@@ -1,16 +1,15 @@
 import P5TriangleRight from "@/assets/P5TriangleRight.svg";
 import P5Trapezoid from "@/assets/P5Trapezoid.svg";
+import { useEffect, useState } from "react";
+import { getQuestionData } from "@/utilities/apiRequests/getSurveyQuestion";
+import { QuestionResponse } from "@/utilities/types";
 
 export default function SurveyView() {
   return (
     <div className="flex flex-1 relative w-screen h-screen overflow-hidden">
       <div className="flex flex-col flex-1 w-screen h-screen items-center justify-between pt-28 pb-14 z-1">
         <h1>Questionnaire</h1>
-        <Question />
-        <YesPercentage />
-        <PercentageBar />
-        <SampleResponse />
-        <ResponseInput />
+        <QuestionBox />
         <Nav />
       </div>
       <P5Trapezoid className="absolute top-0 -left-10 rotate-170 w-[150vw] aspect-2/1" />
@@ -19,15 +18,50 @@ export default function SurveyView() {
   );
 }
 
-function Question() {
-  return <h1>Question!</h1>;
+function QuestionBox() {
+  const [isError, setIsError] = useState<boolean>(false);
+  const [questionData, setQuestionData] = useState<QuestionResponse | null>(
+    null,
+  );
+
+  useEffect(() => {
+    setIsError(false);
+    setQuestionData(null);
+    getQuestionData()
+      .then((r) => setQuestionData(r))
+      .catch(() => setIsError(true));
+  }, []);
+
+  if (isError) {
+    return <h1>Medjed moment</h1>;
+  }
+
+  if (questionData) {
+    const yesPercent =
+      (questionData.yesCount / questionData.totalAnswers) * 100;
+    return (
+      <>
+        <Question question={questionData.question} />
+        <YesPercentage percentage={yesPercent} />
+        <PercentageBar percentage={yesPercent} />
+        <SampleResponse />
+        <ResponseInput />
+      </>
+    );
+  }
+
+  return <h1>Loading...</h1>;
 }
 
-function YesPercentage() {
-  return <h1>A</h1>;
+function Question({ question }: Readonly<{ question: string }>) {
+  return <h1>{question}</h1>;
 }
 
-function PercentageBar() {
+function YesPercentage({ percentage }: Readonly<{ percentage: number }>) {
+  return <h1>YES {`${percentage.toFixed(1)}`} %</h1>;
+}
+
+function PercentageBar({ percentage }: Readonly<{ percentage: number }>) {
   return <h1>Percentage</h1>;
 }
 
