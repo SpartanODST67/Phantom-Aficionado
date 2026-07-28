@@ -5,15 +5,18 @@ import P5Trapezoid from "@/assets/P5Trapezoid.svg";
 import { useEffect, useState } from "react";
 import { getQuestionData } from "@/utilities/apiRequests/getSurveyQuestion";
 import { QuestionResponse } from "@/utilities/types";
+import MainContent from "@/components/mainContent";
 
 export default function SurveyView() {
   return (
     <div className="flex flex-1 relative w-screen h-screen overflow-hidden">
-      <div className="flex flex-col flex-1 w-screen h-screen items-center justify-between pt-28 pb-14 z-1">
-        <h1>Questionnaire</h1>
+      <MainContent className="items-center justify-between pb-14 gap-14">
+        <h1 className="text-p5-maroon font-header text-4xl text-stroke-black">
+          Questionnaire
+        </h1>
         <QuestionBox />
         <Nav />
-      </div>
+      </MainContent>
       <P5Trapezoid className="absolute top-0 -left-10 rotate-170 w-[150vw] aspect-2/1" />
       <P5TriangleRight className="absolute -bottom-5 -right-20 w-[150vw] aspect-2/1 -rotate-10" />
     </div>
@@ -35,7 +38,9 @@ function QuestionBox() {
   }, []);
 
   if (isError) {
-    return <h1>Medjed moment</h1>;
+    return (
+      <h1>Failed to fetch survey questionnaire. Please try again later.</h1>
+    );
   }
 
   if (questionData) {
@@ -43,7 +48,7 @@ function QuestionBox() {
       (questionData.yesCount / questionData.totalAnswers) * 100;
     return (
       <>
-        <Question question={questionData.question} />
+        <Question {...questionData} />
         <YesPercentage percentage={yesPercent} />
         <PercentageBar percentage={yesPercent} />
         <SampleResponse />
@@ -55,12 +60,49 @@ function QuestionBox() {
   return <h1>Loading...</h1>;
 }
 
-function Question({ question }: Readonly<{ question: string }>) {
-  return <h1>{question}</h1>;
+function Question({ question, highlightedWords }: Readonly<QuestionResponse>) {
+  const regex = new RegExp(
+    `(${highlightedWords.map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`,
+    "gi",
+  );
+
+  const parts = question.split(regex);
+
+  return (
+    <div className="flex flex-row text-stroke-black text-center font-header text-2xl justify-center">
+      <span className="font-bangers text-6xl text-p5-maroon">Q</span>
+      <h1>
+        {parts.map((p, i) => {
+          const isHighlighted = highlightedWords.some(
+            (w) => w.toLowerCase() === p.toLowerCase(),
+          );
+
+          return isHighlighted ? (
+            <span key={`${p}-${i}`} className="text-p5-maroon">
+              {p}
+            </span>
+          ) : (
+            p
+          );
+        })}
+      </h1>
+    </div>
+  );
 }
 
 function YesPercentage({ percentage }: Readonly<{ percentage: number }>) {
-  return <h1>YES {`${percentage.toFixed(1)}`} %</h1>;
+  return (
+    <div className="flex flex-row gap-3 border-b border-b-p5-maroon">
+      <h1 className="flex flex-col justify-end pb-1 text-p5-maroon font-bangers text-4xl">
+        A
+      </h1>
+      <h1 className="percentage-gradient">
+        <span className="font-bangers text-4xl">YES </span>
+        <span className="font-bold text-8xl">{percentage.toFixed(1)}</span>
+        <span className="font-bold text-6xl">%</span>
+      </h1>
+    </div>
+  );
 }
 
 function PercentageBar({ percentage }: Readonly<{ percentage: number }>) {

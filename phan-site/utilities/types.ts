@@ -1,6 +1,6 @@
 export interface QuestionResponse {
   question: string;
-  highlighedWords: string[];
+  highlightedWords: string[];
   yesCount: number;
   noCount: number;
   totalAnswers: number;
