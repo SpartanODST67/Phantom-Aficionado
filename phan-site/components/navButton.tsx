@@ -18,7 +18,7 @@ export default function NavButton({
   return (
     <Link
       className={cn(
-        `flex relative justify-center items-center p-2 ${gothic.className}`,
+        `flex relative justify-center items-center p-2 text-center ${gothic.className}`,
         className,
       )}
       {...props}

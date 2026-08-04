@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { getQuestionData } from "@/utilities/apiRequests/getSurveyQuestion";
 import { QuestionResponse } from "@/utilities/types";
 import MainContent from "@/components/mainContent";
+import NavButton from "@/components/navButton";
 
 export default function SurveyView() {
   return (
@@ -128,13 +129,31 @@ function PercentageBar({ percentage }: Readonly<{ percentage: number }>) {
 }
 
 function SampleResponse() {
-  return <p className="">Response</p>;
+  return <p className="text-white text-stroke-p5-maroon text-xl">Response</p>;
 }
 
 function ResponseInput() {
-  return <p>Response Input</p>;
+  return (
+    <div className="bg-white p-1.5 skew-[-2.5deg]">
+      <div className="skew-[2.5deg]">
+        <textarea
+          className="text-white bg-black"
+          placeholder="Enter your response here..."
+        />
+      </div>
+    </div>
+  );
 }
 
 function Nav() {
-  return <p>Nav</p>;
+  return (
+    <div className="flex flex-row w-full justify-center gap-2">
+      <NavButton className="w-[30%]" href="/">
+        Home
+      </NavButton>
+      <NavButton className="w-[30%]" href="/">
+        Forum
+      </NavButton>
+    </div>
+  );
 }
