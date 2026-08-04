@@ -7,6 +7,7 @@ import { getQuestionData } from "@/utilities/apiRequests/getSurveyQuestion";
 import { QuestionResponse } from "@/utilities/types";
 import MainContent from "@/components/mainContent";
 import NavButton from "@/components/navButton";
+import { P5Border } from "@/components/p5Border";
 
 export default function SurveyView() {
   return (
@@ -134,14 +135,12 @@ function SampleResponse() {
 
 function ResponseInput() {
   return (
-    <div className="bg-white p-1.5 skew-[-2.5deg]">
-      <div className="skew-[2.5deg]">
-        <textarea
-          className="text-white bg-black"
-          placeholder="Enter your response here..."
-        />
-      </div>
-    </div>
+    <P5Border>
+      <textarea
+        className="text-white bg-black"
+        placeholder="Enter your response here..."
+      />
+    </P5Border>
   );
 }
 
