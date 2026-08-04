@@ -1,17 +1,30 @@
 import { cn } from "@/utilities/cn";
-import { PropsWithChildren, useState } from "react";
+import { PropsWithChildren } from "react";
 
 interface Props {
+  skew: number;
   className?: string;
 }
 
 export function P5Border({
+  skew,
   className,
   children,
 }: Readonly<PropsWithChildren<Props>>) {
   return (
-    <div className={cn(className, "bg-white p-1.5 skew-[-2.5deg]")}>
-      <div className="skew-[2.5deg]">{children}</div>
+    <div
+      className={cn("bg-white p-1.5", className)}
+      style={{
+        transform: `skew(${-skew}deg, ${-skew}deg)`,
+      }}
+    >
+      <div
+        style={{
+          transform: `skew(${skew}deg, ${skew}deg)`,
+        }}
+      >
+        {children}
+      </div>
     </div>
   );
 }
