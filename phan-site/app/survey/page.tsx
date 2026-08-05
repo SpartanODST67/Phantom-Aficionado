@@ -12,7 +12,7 @@ import { P5Border } from "@/components/p5Border";
 export default function SurveyView() {
   return (
     <div className="flex flex-1 relative w-screen h-screen overflow-hidden">
-      <MainContent className="items-center justify-between pb-14 gap-14">
+      <MainContent className="items-center justify-between my-20">
         <h1 className="text-p5-maroon font-header text-4xl text-stroke-black">
           Questionnaire
         </h1>

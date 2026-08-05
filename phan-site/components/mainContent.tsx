@@ -8,10 +8,7 @@ export default function MainContent({
 }: ComponentPropsWithRef<"div">) {
   return (
     <div
-      className={cn(
-        "flex flex-col flex-1 w-full h-full mt-28 z-1 mx-4",
-        className,
-      )}
+      className={cn("flex flex-col flex-1 min-h-0 w-full z-1 mx-4", className)}
       {...props}
     >
       {children}
