@@ -39,7 +39,7 @@ export function P5Border({
 
   return (
     <div
-      className={cn("bg-white p-1.5", className)}
+      className={cn("w-fit max-w-full bg-white p-1.5", className)}
       style={{
         transform: `skew(${-skew}deg, ${-skew}deg)`,
       }}
