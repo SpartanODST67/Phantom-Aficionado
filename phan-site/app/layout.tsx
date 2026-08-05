@@ -20,8 +20,8 @@ export default function RootLayout({
       <head>
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
       </head>
-      <body className="min-h-full flex flex-col">
-        <div className="flex flex-col flex-1 items-center justify-center font-sans bg-p5-black">
+      <body className="flex h-screen">
+        <div className="flex flex-col flex-1 min-h-0 items-center justify-center font-sans bg-p5-black">
           {children}
         </div>
       </body>

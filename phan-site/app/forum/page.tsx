@@ -5,7 +5,7 @@ import P5Button from "@/components/button";
 
 export default function ForumView() {
   return (
-    <div className="flex flex-1 relative w-screen max-h-screen overflow-hidden">
+    <div className="flex flex-1 relative w-screen min-h-0 overflow-hidden">
       <MainContent className="items-center justify-between pb-14 gap-8 overflow-x-hidden overflow-y-auto mt-0 my-4">
         <SearchBar />
         <Topics />
@@ -43,7 +43,7 @@ function Topics() {
 
 function TopicList() {
   return (
-    <div className="flex-1 min-h-0 overflow-y-auto flex flex-col gap-2">
+    <div className="flex flex-col flex-1 min-h-0 overflow-y-auto gap-2">
       <Topic
         title="Test Topic"
         creator="Your Mom"
