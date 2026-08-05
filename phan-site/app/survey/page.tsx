@@ -135,7 +135,7 @@ function SampleResponse() {
 
 function ResponseInput() {
   return (
-    <P5Border skew={2.5}>
+    <P5Border>
       <textarea
         className="text-white bg-black"
         placeholder="Enter your response here..."

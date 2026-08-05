@@ -18,7 +18,7 @@ export default function ForumView() {
 
 function SearchBar() {
   return (
-    <P5Border skew={1} className="w-full p-1">
+    <P5Border className="w-full p-1">
       <input
         className="bg-p5-black px-2 w-full"
         placeholder="Search for a topic..."
@@ -201,7 +201,7 @@ interface TopicProps {
 
 function Topic({ title, creator, posts, lastPostDate }: Readonly<TopicProps>) {
   return (
-    <P5Border skew={1}>
+    <P5Border>
       <div className="w-full grid grid-cols-8 gap-1 p-1 bg-p5-black">
         <a href="" className="text-xl col-span-3 text-cyan-400 underline">
           {title}
