@@ -5,3 +5,11 @@ export interface QuestionResponse {
   noCount: number;
   totalAnswers: number;
 }
+
+export interface Topic {
+  title: string;
+  topicId: string;
+  creator: string;
+  posts: number;
+  lastPostDate: string;
+}

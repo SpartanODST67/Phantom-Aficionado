@@ -1,0 +1,16 @@
+import { Topic } from "../types";
+
+export async function getTopics(searchString?: string): Promise<Topic[]> {
+  const searchParams = new URLSearchParams();
+
+  if (searchString) searchParams.set("searchString", searchString);
+  const response = await fetch(`api/topics?${searchParams.toString()}`);
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch forum topics.");
+  }
+
+  const json = await response.json();
+
+  return json;
+}
