@@ -38,144 +38,168 @@ function TopicList() {
     <div className="flex flex-col flex-1 min-h-0 overflow-y-auto gap-2">
       <Topic
         title="Test Topic"
+        topicId="1131"
         creator="Your Mom"
         posts={10}
         lastPostDate={new Date()}
       />
       <Topic
         title="Test Topic"
+        topicId="1131"
         creator="Your Mom"
         posts={10}
         lastPostDate={new Date()}
       />
       <Topic
         title="Test Topic"
+        topicId="1131"
         creator="Your Mom"
         posts={10}
         lastPostDate={new Date()}
       />
       <Topic
         title="Test Topic"
+        topicId="1131"
         creator="Your Mom"
         posts={10}
         lastPostDate={new Date()}
       />
       <Topic
         title="Test Topic"
+        topicId="1131"
         creator="Your Mom"
         posts={10}
         lastPostDate={new Date()}
       />
       <Topic
         title="Test Topic"
+        topicId="1131"
         creator="Your Mom"
         posts={10}
         lastPostDate={new Date()}
       />
       <Topic
         title="Test Topic"
+        topicId="1131"
         creator="Your Mom"
         posts={10}
         lastPostDate={new Date()}
       />
       <Topic
         title="Test Topic"
+        topicId="1131"
         creator="Your Mom"
         posts={10}
         lastPostDate={new Date()}
       />
       <Topic
         title="Test Topic"
+        topicId="1131"
         creator="Your Mom"
         posts={10}
         lastPostDate={new Date()}
       />
       <Topic
         title="Test Topic"
+        topicId="1131"
         creator="Your Mom"
         posts={10}
         lastPostDate={new Date()}
       />
       <Topic
         title="Test Topic"
+        topicId="1131"
         creator="Your Mom"
         posts={10}
         lastPostDate={new Date()}
       />
       <Topic
         title="Test Topic"
+        topicId="1131"
         creator="Your Mom"
         posts={10}
         lastPostDate={new Date()}
       />
       <Topic
         title="Test Topic"
+        topicId="1131"
         creator="Your Mom"
         posts={10}
         lastPostDate={new Date()}
       />
       <Topic
         title="Test Topic"
+        topicId="1131"
         creator="Your Mom"
         posts={10}
         lastPostDate={new Date()}
       />
       <Topic
         title="Test Topic"
+        topicId="1131"
         creator="Your Mom"
         posts={10}
         lastPostDate={new Date()}
       />
       <Topic
         title="Test Topic"
+        topicId="1131"
         creator="Your Mom"
         posts={10}
         lastPostDate={new Date()}
       />
       <Topic
         title="Test Topic"
+        topicId="1131"
         creator="Your Mom"
         posts={10}
         lastPostDate={new Date()}
       />
       <Topic
         title="Test Topic"
+        topicId="1131"
         creator="Your Mom"
         posts={10}
         lastPostDate={new Date()}
       />
       <Topic
         title="Test Topic"
+        topicId="1131"
         creator="Your Mom"
         posts={10}
         lastPostDate={new Date()}
       />
       <Topic
         title="Test Topic"
+        topicId="1131"
         creator="Your Mom"
         posts={10}
         lastPostDate={new Date()}
       />
       <Topic
         title="Test Topic"
+        topicId="1131"
         creator="Your Mom"
         posts={10}
         lastPostDate={new Date()}
       />
       <Topic
         title="Test Topic"
+        topicId="1131"
         creator="Your Mom"
         posts={10}
         lastPostDate={new Date()}
       />
       <Topic
         title="Test Topic"
+        topicId="1131"
         creator="Your Mom"
         posts={10}
         lastPostDate={new Date()}
       />
       <Topic
         title="Test Topic"
+        topicId="1131"
         creator="Your Mom"
         posts={10}
         lastPostDate={new Date()}
@@ -186,16 +210,26 @@ function TopicList() {
 
 interface TopicProps {
   title: string;
+  topicId: string;
   creator: string;
   posts: number;
   lastPostDate: Date;
 }
 
-function Topic({ title, creator, posts, lastPostDate }: Readonly<TopicProps>) {
+function Topic({
+  title,
+  topicId,
+  creator,
+  posts,
+  lastPostDate,
+}: Readonly<TopicProps>) {
   return (
     <P5Border>
       <div className="w-full grid grid-cols-8 gap-1 p-1 bg-p5-black">
-        <a href="" className="text-xl col-span-3 text-cyan-400 underline">
+        <a
+          href={`/forum/${topicId}?page=1`}
+          className="text-xl col-span-3 text-cyan-400 underline"
+        >
           {title}
         </a>
         <div className="flex flex-col col-span-2">

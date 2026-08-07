@@ -54,7 +54,7 @@ function Nav() {
       <NavButton className="w-[75%]" href="/">
         Profile
       </NavButton>
-      <NavButton className="w-[75%] ml-8" href="/">
+      <NavButton className="w-[75%] ml-8" href="/forum">
         Forum
       </NavButton>
       <NavButton className="w-[75%] ml-1" href="/survey">

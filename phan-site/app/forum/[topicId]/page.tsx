@@ -1,8 +1,4 @@
-import P5Trapezoid from "@/assets/P5Trapezoid.svg";
-import P5TriangleRight from "@/assets/P5TriangleRight.svg";
 import Button from "@/components/button";
-import MainContent from "@/components/mainContent";
-import { BackgroundAlternative } from "@/components/p5Background";
 import { P5Border } from "@/components/p5Border";
 import { cn } from "@/utilities/cn";
 
