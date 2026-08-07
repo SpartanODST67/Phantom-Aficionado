@@ -6,9 +6,19 @@ import P5Button from "@/components/button";
 export default function ForumView() {
   return (
     <div className="flex flex-1 relative w-screen min-h-0 overflow-hidden">
-      <MainContent className="items-center justify-between pb-14 gap-8 overflow-x-hidden overflow-y-auto mt-0 my-4">
+      <MainContent className="items-center justify-between my-8 gap-8 overflow-x-hidden overflow-y-auto">
         <SearchBar />
         <Topics />
+        <p className="text-xs opacity-75">
+          We can't show every topic available unless we want to blow up your or
+          our computers. If you don't see what you're looking for, search it up
+          or make a new topic if you still can't find it. Make sure that you
+          follow our{" "}
+          <a className="text-cyan-400 underscore opacity-100" href="/">
+            rules
+          </a>{" "}
+          when posting.
+        </p>
       </MainContent>
       <P5TriangleRight className="absolute -top-45 -right-30 w-[150vw] aspect-9/10 -skew-5" />
       <P5TriangleRight className="absolute -bottom-35 -right-20 w-[150vw] aspect-9/10 rotate-190" />
