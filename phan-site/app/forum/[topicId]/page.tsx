@@ -16,29 +16,26 @@ export default async function Page({
   //TODO fetch topic details
 
   return (
-    <div className="flex flex-1 relative w-screen min-h-0 overflow-hidden">
-      <MainContent className="items-center pb-14 gap-8 overflow-x-hidden overflow-y-auto mt-0 my-4">
-        <div className="flex w-full justify-between border-b-4 border-p5-maroon">
-          <h1 className="font-header text-3xl text-stroke-black percentage-gradient">
-            {topicId}
-          </h1>
-          <Button className="px-4">Create Post</Button>
-        </div>
-        <div className="flex flex-col flex-1 min-h-0 w-full overflow-y-auto gap-4">
-          <Post poster="Your Mom" content="Ligma balls" postDate={new Date()} />
-          <Post poster="Your Mom" content="Ligma balls" postDate={new Date()} />
-          <Post poster="Your Mom" content="Ligma balls" postDate={new Date()} />
-          <Post poster="Your Mom" content="Ligma balls" postDate={new Date()} />
-          <Post poster="Your Mom" content="Ligma balls" postDate={new Date()} />
-          <Post poster="Your Mom" content="Ligma balls" postDate={new Date()} />
-          <Post poster="Your Mom" content="Ligma balls" postDate={new Date()} />
-          <Post poster="Your Mom" content="Ligma balls" postDate={new Date()} />
-          <Post poster="Your Mom" content="Ligma balls" postDate={new Date()} />
-        </div>
-        <PageNav curPage={2} totalPages={10} />
-      </MainContent>
-      <BackgroundAlternative />
-    </div>
+    <>
+      <div className="flex w-full justify-between border-b-4 border-p5-maroon">
+        <h1 className="font-header text-3xl text-stroke-black percentage-gradient">
+          {topicId}
+        </h1>
+        <Button className="px-4">Create Post</Button>
+      </div>
+      <div className="flex flex-col flex-1 min-h-0 w-full overflow-y-auto gap-4">
+        <Post poster="Your Mom" content="Ligma balls" postDate={new Date()} />
+        <Post poster="Your Mom" content="Ligma balls" postDate={new Date()} />
+        <Post poster="Your Mom" content="Ligma balls" postDate={new Date()} />
+        <Post poster="Your Mom" content="Ligma balls" postDate={new Date()} />
+        <Post poster="Your Mom" content="Ligma balls" postDate={new Date()} />
+        <Post poster="Your Mom" content="Ligma balls" postDate={new Date()} />
+        <Post poster="Your Mom" content="Ligma balls" postDate={new Date()} />
+        <Post poster="Your Mom" content="Ligma balls" postDate={new Date()} />
+        <Post poster="Your Mom" content="Ligma balls" postDate={new Date()} />
+      </div>
+      <PageNav curPage={2} totalPages={10} />
+    </>
   );
 }
 
