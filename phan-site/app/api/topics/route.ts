@@ -3,10 +3,23 @@ import { NextRequest } from "next/server";
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
+  const topicId = searchParams.get("topicId");
+  if (topicId) {
+    let data = await getTopic(topicId);
+
+    return Response.json(data);
+  }
+
   const searchString = searchParams.get("searchString");
+  let data = await getTopicList(searchString);
+
+  return Response.json(data);
+}
+
+export function getTopicList(searchString: string | null): Promise<Topic[]> {
   console.log(searchString);
 
-  let data: Topic[] = [
+  return Promise.resolve([
     {
       title: "Test Topic 1",
       topicId: "1",
@@ -77,7 +90,17 @@ export async function GET(req: NextRequest) {
       posts: 100,
       lastPostDate: new Date().toLocaleDateString(),
     },
-  ];
+  ]);
+}
 
-  return Response.json(data);
+export function getTopic(topicId: string): Promise<Topic> {
+  console.log(topicId);
+
+  return Promise.resolve({
+    title: "Test Topic 1",
+    topicId: "1",
+    creator: "Your Mom",
+    posts: 10,
+    lastPostDate: new Date().toLocaleDateString(),
+  });
 }

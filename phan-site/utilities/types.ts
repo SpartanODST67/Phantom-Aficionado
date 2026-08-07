@@ -13,3 +13,9 @@ export interface Topic {
   posts: number;
   lastPostDate: string;
 }
+
+export interface Post {
+  poster: string;
+  content: string;
+  postDate: string;
+}
