@@ -1,13 +1,12 @@
 "use client";
 
-import P5TriangleRight from "@/assets/P5TriangleRight.svg";
-import P5Trapezoid from "@/assets/P5Trapezoid.svg";
 import { useEffect, useState } from "react";
 import { getQuestionData } from "@/utilities/apiRequests/getSurveyQuestion";
 import { QuestionResponse } from "@/utilities/types";
 import MainContent from "@/components/mainContent";
 import NavButton from "@/components/navButton";
 import { P5Border } from "@/components/p5Border";
+import { BackgroundAlternative } from "@/components/p5Background";
 
 export default function SurveyView() {
   return (
@@ -19,8 +18,7 @@ export default function SurveyView() {
         <QuestionBox />
         <Nav />
       </MainContent>
-      <P5Trapezoid className="absolute top-0 -left-10 rotate-170 w-[150vw] aspect-2/1" />
-      <P5TriangleRight className="absolute -bottom-5 -right-20 w-[150vw] aspect-2/1 -rotate-10" />
+      <BackgroundAlternative />
     </div>
   );
 }

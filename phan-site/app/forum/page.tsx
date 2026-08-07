@@ -1,7 +1,7 @@
-import P5TriangleRight from "@/assets/P5TriangleRight.svg";
 import MainContent from "@/components/mainContent";
 import { P5Border } from "@/components/p5Border";
 import P5Button from "@/components/button";
+import { Background } from "@/components/p5Background";
 
 export default function ForumView() {
   return (
@@ -20,8 +20,7 @@ export default function ForumView() {
           when posting.
         </p>
       </MainContent>
-      <P5TriangleRight className="absolute -top-45 -right-30 w-[150vw] aspect-9/10 -skew-5" />
-      <P5TriangleRight className="absolute -bottom-35 -right-20 w-[150vw] aspect-9/10 rotate-190" />
+      <Background />
     </div>
   );
 }

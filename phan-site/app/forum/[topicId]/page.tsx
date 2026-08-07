@@ -2,6 +2,7 @@ import P5Trapezoid from "@/assets/P5Trapezoid.svg";
 import P5TriangleRight from "@/assets/P5TriangleRight.svg";
 import Button from "@/components/button";
 import MainContent from "@/components/mainContent";
+import { BackgroundAlternative } from "@/components/p5Background";
 import { P5Border } from "@/components/p5Border";
 import { cn } from "@/utilities/cn";
 
@@ -36,8 +37,7 @@ export default async function Page({
         </div>
         <PageNav curPage={2} totalPages={10} />
       </MainContent>
-      <P5Trapezoid className="absolute top-0 -left-10 rotate-170 w-[150vw] aspect-2/1" />
-      <P5TriangleRight className="absolute -bottom-5 -right-20 w-[150vw] aspect-2/1 -rotate-10" />
+      <BackgroundAlternative />
     </div>
   );
 }

@@ -1,6 +1,6 @@
-import P5TriangleRight from "@/assets/P5TriangleRight.svg";
 import MainContent from "@/components/mainContent";
 import NavButton from "@/components/navButton";
+import { Background } from "@/components/p5Background";
 
 export default function Home() {
   return (
@@ -12,8 +12,7 @@ export default function Home() {
           <Greeting />
         </div>
       </MainContent>
-      <P5TriangleRight className="absolute -top-45 -right-30 w-[150vw] aspect-9/10 -skew-5" />
-      <P5TriangleRight className="absolute -bottom-35 -right-20 w-[150vw] aspect-9/10 rotate-190" />
+      <Background />
     </div>
   );
 }
