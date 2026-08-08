@@ -13,7 +13,7 @@ export async function GET(req: NextRequest) {
   const searchString = searchParams.get("searchString");
   let data = await getTopicList(searchString);
 
-  return Response.json(data);
+  return Response.json(data, { status: 200 });
 }
 
 export function getTopicList(searchString: string | null): Promise<Topic[]> {

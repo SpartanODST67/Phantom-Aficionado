@@ -9,5 +9,5 @@ export async function GET() {
     totalAnswers: 1000,
   };
 
-  return Response.json(data);
+  return Response.json(data, { status: 200 });
 }
