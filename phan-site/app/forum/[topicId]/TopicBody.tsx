@@ -119,7 +119,6 @@ function CreatePostModal({
     <div
       className="absolute flex h-full w-full z-10 justify-center items-center"
       onClick={() => closeModal()}
-      id="AAAAAA"
     >
       <P5Border>
         <div
@@ -130,12 +129,14 @@ function CreatePostModal({
             <h3 className="font-header percentage-gradient text-stroke-black text-xl">
               Create Post
             </h3>
-            <button
-              className="font-bangers text-xl"
-              onClick={() => closeModal()}
-            >
-              X
-            </button>
+            {!isSubmitting && (
+              <button
+                className="font-bangers text-xl"
+                onClick={() => closeModal()}
+              >
+                X
+              </button>
+            )}
           </div>
           {modalContent}
         </div>

@@ -104,3 +104,11 @@ export function getTopic(topicId: string): Promise<Topic> {
     lastPostDate: new Date().toLocaleDateString(),
   });
 }
+
+export async function POST(req: NextRequest) {
+  const { body } = req;
+
+  console.log(body);
+
+  return Response.json("Success", { status: 200 });
+}
