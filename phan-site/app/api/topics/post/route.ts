@@ -25,5 +25,13 @@ export async function GET(req: NextRequest) {
     },
   ];
 
-  return Response.json(data);
+  return Response.json(data, { status: 200 });
+}
+
+export async function POST(req: NextRequest) {
+  const { body } = req;
+
+  console.log(body);
+
+  return Response.json("Success", { status: 200 });
 }

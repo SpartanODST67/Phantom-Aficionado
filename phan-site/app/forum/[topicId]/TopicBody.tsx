@@ -1,0 +1,226 @@
+"use client";
+
+import { PostList } from "@/app/api/topics/post/PostList";
+import Button from "@/components/button";
+import { LoadingSpinner } from "@/components/loadingSpinner";
+import { P5Border } from "@/components/p5Border";
+import { RulesLink } from "@/components/rulesText";
+import { createPost } from "@/utilities/apiRequests/createPost";
+import { Topic } from "@/utilities/types";
+import { Check, X } from "lucide-react";
+import {
+  Dispatch,
+  SetStateAction,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+
+interface Params extends Topic {
+  page?: string;
+}
+
+export default function TopicBody({
+  page = "1",
+  ...topicData
+}: Readonly<Params>) {
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  return (
+    <>
+      <div className="flex w-full justify-between border-b-4 border-p5-maroon">
+        <h1 className="font-header text-3xl text-stroke-black percentage-gradient">
+          {topicData.title}
+        </h1>
+        <Button className="px-4" onClick={() => setIsModalOpen(true)}>
+          Create Post
+        </Button>
+      </div>
+      <PostList page={page ?? "1"} topicId={topicData.topicId} />
+      <PageNav curPage={Number.parseInt(page)} totalPages={10} />
+      {isModalOpen && (
+        <CreatePostModal
+          topicId={topicData.topicId}
+          setIsOpen={setIsModalOpen}
+        />
+      )}
+    </>
+  );
+}
+
+function CreatePostModal({
+  topicId,
+  setIsOpen,
+}: Readonly<{
+  topicId: string;
+  setIsOpen: Dispatch<SetStateAction<boolean>>;
+}>) {
+  const [page, setPage] = useState(1);
+  const [content, setContent] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const closeModal = useCallback(() => {
+    if (!isSubmitting) setIsOpen(false);
+  }, [isSubmitting]);
+
+  const modalContent = useMemo(() => {
+    switch (page) {
+      default:
+      case 1:
+        return (
+          <>
+            <textarea
+              className="text-white bg-p5-black border-2 border-white w-75 h-25 p-2"
+              placeholder="Let your truth be known..."
+              value={content}
+              onChange={(e) => setContent(e.target.value)}
+            />
+            <p>
+              Make sure your post does not violate any of our <RulesLink />.
+            </p>
+            <Button
+              onClick={() => {
+                if (content) setPage((prev) => prev + 1);
+              }}
+            >
+              Post
+            </Button>
+          </>
+        );
+      case 2:
+        return (
+          <>
+            <p className="text-white bg-p5-black border-2 border-white p-2">
+              {content}
+            </p>
+            <p>
+              Make sure your post does not violate any of our <RulesLink />.
+            </p>
+            <p>Is that right?</p>
+            <div className="flex flex-row w-full justify-center gap-4">
+              <Button onClick={() => setPage((prev) => prev - 1)}>No</Button>
+              <Button onClick={() => setPage((prev) => prev + 1)}>Yes</Button>
+            </div>
+          </>
+        );
+      case 3:
+        return (
+          <PostSubmission
+            topicId={topicId}
+            postContent={content}
+            setIsSubmitting={setIsSubmitting}
+          />
+        );
+    }
+  }, [page, content]);
+
+  return (
+    <div
+      className="absolute flex h-full w-full z-10 justify-center items-center"
+      onClick={() => closeModal()}
+      id="AAAAAA"
+    >
+      <P5Border>
+        <div
+          className="relative flex flex-col items-center bg-p5-maroon p-2 gap-2"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className="flex w-full justify-between px-1 gap-2">
+            <h3 className="font-header percentage-gradient text-stroke-black text-xl">
+              Create Post
+            </h3>
+            <button
+              className="font-bangers text-xl"
+              onClick={() => closeModal()}
+            >
+              X
+            </button>
+          </div>
+          {modalContent}
+        </div>
+      </P5Border>
+    </div>
+  );
+}
+
+function PostSubmission({
+  topicId,
+  postContent,
+  setIsSubmitting,
+}: Readonly<{
+  topicId: string;
+  postContent: string;
+  setIsSubmitting: Dispatch<SetStateAction<boolean>>;
+}>) {
+  const [submissionState, setSubmissionState] = useState(0);
+
+  useEffect(() => {
+    setIsSubmitting(true);
+    setSubmissionState(0);
+
+    createPost(topicId, postContent)
+      .then((r) => setSubmissionState(1))
+      .catch((r) => setSubmissionState(2))
+      .finally(() => setIsSubmitting(false));
+
+    return () => {
+      setIsSubmitting(false);
+    };
+  }, []);
+
+  const body = useMemo(() => {
+    switch (submissionState) {
+      default:
+      case 0:
+        return (
+          <>
+            <LoadingSpinner />
+            <p className="text-center">Submitting post...</p>
+            <p className="text-center">
+              Please do not leave the page at this time.
+            </p>
+          </>
+        );
+      case 1:
+        return (
+          <>
+            <Check className="text-p5-red" />
+            <p className="text-center">Post submitted!</p>
+          </>
+        );
+      case 2:
+        return (
+          <>
+            <X className="text-p5-red" />
+            <p className="text-center">Failed to submit post.</p>
+            <p className="text-center">Please try again later.</p>
+          </>
+        );
+    }
+  }, [submissionState]);
+
+  return (
+    <div className="flex flex-col justify-center items-center p-4 gap-4">
+      {body}
+    </div>
+  );
+}
+
+interface PageNavProps {
+  curPage: number;
+  totalPages: number;
+}
+
+function PageNav({ curPage, totalPages }: Readonly<PageNavProps>) {
+  return (
+    <div className="flex flex-row font-bangers w-[25%] px-4 justify-between">
+      {curPage > 1 ? <button>{"<-"}</button> : <span />}
+      <p>
+        <span className="text-cyan-400">{curPage}</span>/
+        <span>{totalPages}</span>
+      </p>
+      {curPage < totalPages ? <button>{" ->"}</button> : <span />}
+    </div>
+  );
+}
