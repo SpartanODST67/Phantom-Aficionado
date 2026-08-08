@@ -1,6 +1,6 @@
 "use client";
 
-import { PostList } from "@/app/api/topics/post/PostList";
+import { PostList } from "@/app/forum/[topicId]/PostList";
 import Button from "@/components/button";
 import { LoadingSpinner } from "@/components/loadingSpinner";
 import { P5Border } from "@/components/p5Border";
