@@ -8,6 +8,7 @@ import { RulesLink } from "@/components/rulesText";
 import { createPost } from "@/utilities/apiRequests/createPost";
 import { Topic } from "@/utilities/types";
 import { Check, X } from "lucide-react";
+import Link from "next/link";
 import {
   Dispatch,
   SetStateAction,
@@ -29,11 +30,16 @@ export default function TopicBody({
 
   return (
     <>
-      <div className="flex w-full justify-between border-b-4 border-p5-maroon">
-        <h1 className="font-header text-3xl text-stroke-black percentage-gradient">
-          {topicData.title}
-        </h1>
-        <Button className="px-4" onClick={() => setIsModalOpen(true)}>
+      <div className="flex w-full justify-between items-end border-b-4 border-p5-maroon">
+        <div className="flex flex-col">
+          <Link href="/forum" className="text-cyan-400 underline">
+            {"< "} Back to Topics
+          </Link>
+          <h1 className="font-header text-3xl text-stroke-black percentage-gradient">
+            {topicData.title}
+          </h1>
+        </div>
+        <Button className="px-4 h-fit" onClick={() => setIsModalOpen(true)}>
           Create Post
         </Button>
       </div>
