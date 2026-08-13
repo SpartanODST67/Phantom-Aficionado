@@ -2,10 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code");
+  const state = request.nextUrl.searchParams.get("state");
+  const savedState = request.cookies.get("cognito-oauth-state")?.value;
 
-  if (!code) {
+  if (!code || !state || state !== savedState)
     return NextResponse.redirect(new URL("/profile?authError=1", request.url));
-  }
 
   const {
     COGNITO_DOMAIN: domain,
@@ -14,10 +15,13 @@ export async function GET(request: NextRequest) {
     NEXT_PUBLIC_APP_URL: appUrl,
   } = process.env;
 
-  if (!domain || !clientId || !clientSecret || !appUrl)
-    return new NextResponse("Cognito environment vairables missing.", {
-      status: 500,
-    });
+  if (!domain || !clientId || !clientSecret || !appUrl) {
+    return removeStateCookie(
+      new NextResponse("Cognito environment variables missing.", {
+        status: 500,
+      }),
+    );
+  }
 
   const tokenResponse = await fetch(`${domain}/oauth2/token`, {
     method: "POST",
@@ -34,13 +38,19 @@ export async function GET(request: NextRequest) {
     cache: "no-store",
   });
 
-  if (!tokenResponse.ok)
-    return NextResponse.redirect(new URL("/profile?authError=1", request.url));
+  if (!tokenResponse.ok) {
+    return removeStateCookie(
+      NextResponse.redirect(new URL("/profile?authError=1", request.url)),
+    );
+  }
 
   const tokens = (await tokenResponse.json()) as { id_token?: string };
 
-  if (!tokens.id_token)
-    return NextResponse.redirect(new URL("/profile?authError=1", request.url));
+  if (!tokens.id_token) {
+    return removeStateCookie(
+      NextResponse.redirect(new URL("/profile?authError=1", request.url)),
+    );
+  }
 
   const response = NextResponse.redirect(new URL("/profile", request.url));
   response.cookies.set("cognito-id-token", tokens.id_token, {
@@ -49,6 +59,10 @@ export async function GET(request: NextRequest) {
     secure: process.env.NODE_ENV === "production",
     path: "/",
   });
+  return removeStateCookie(response);
+}
 
-  return response;
+function removeStateCookie(resp: NextResponse) {
+  resp.cookies.delete("cognito-oauth-state");
+  return resp;
 }
