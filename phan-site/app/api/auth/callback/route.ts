@@ -5,8 +5,12 @@ export async function GET(request: NextRequest) {
   const state = request.nextUrl.searchParams.get("state");
   const savedState = request.cookies.get("cognito-oauth-state")?.value;
 
-  if (!code || !state || state !== savedState)
+  if (!code || !state || state !== savedState) {
+    console.error(
+      `Code: ${code !== null}, State: ${state !== null}, Saved State: ${savedState !== null}, State Match: ${state === savedState}`,
+    );
     return NextResponse.redirect(new URL("/profile?authError=1", request.url));
+  }
 
   const {
     COGNITO_DOMAIN: domain,
@@ -16,6 +20,7 @@ export async function GET(request: NextRequest) {
   } = process.env;
 
   if (!domain || !clientId || !clientSecret || !appUrl) {
+    console.error("Cognito env vars missing.");
     return removeStateCookie(
       new NextResponse("Cognito environment variables missing.", {
         status: 500,
@@ -39,16 +44,18 @@ export async function GET(request: NextRequest) {
   });
 
   if (!tokenResponse.ok) {
+    console.error("Token request failed.");
     return removeStateCookie(
-      NextResponse.redirect(new URL("/profile?authError=1", request.url)),
+      NextResponse.redirect(new URL("/profile?authError=2", request.url)),
     );
   }
 
   const tokens = (await tokenResponse.json()) as { id_token?: string };
 
   if (!tokens.id_token) {
+    console.error("No token provided.");
     return removeStateCookie(
-      NextResponse.redirect(new URL("/profile?authError=1", request.url)),
+      NextResponse.redirect(new URL("/profile?authError=3", request.url)),
     );
   }
 
