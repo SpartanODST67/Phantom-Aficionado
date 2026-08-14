@@ -1,3 +1,4 @@
+import { getCognitoEnvironmentVariables } from "@/utilities/cognito";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(request: NextRequest) {
@@ -12,21 +13,16 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(new URL("/profile?authError=1", request.url));
   }
 
-  const {
-    COGNITO_DOMAIN: domain,
-    COGNITO_CLIENT_ID: clientId,
-    COGNITO_CLIENT_SECRET: clientSecret,
-    NEXT_PUBLIC_APP_URL: appUrl,
-  } = process.env;
-
-  if (!domain || !clientId || !clientSecret || !appUrl) {
-    console.error("Cognito env vars missing.");
+  const envVariables = getCognitoEnvironmentVariables();
+  if (!envVariables) {
     return removeStateCookie(
       new NextResponse("Cognito environment variables missing.", {
         status: 500,
       }),
     );
   }
+
+  const { domain, clientId, clientSecret, appUrl } = envVariables;
 
   const tokenResponse = await fetch(`${domain}/oauth2/token`, {
     method: "POST",

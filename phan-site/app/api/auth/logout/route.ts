@@ -1,15 +1,14 @@
+import { getCognitoEnvironmentVariables } from "@/utilities/cognito";
 import { NextResponse } from "next/server";
 
 export async function GET() {
-  const domain = process.env.COGNITO_DOMAIN;
-  const clientId = process.env.COGNITO_CLIENT_ID;
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL;
-
-  if (!domain || !clientId || !appUrl) {
+  const envVariables = getCognitoEnvironmentVariables();
+  if (!envVariables) {
     return new NextResponse("Cognito environment variables are missing.", {
       status: 500,
     });
   }
+  const { domain, clientId, appUrl } = envVariables;
 
   const logoutUrl = new URL("/logout", domain);
 

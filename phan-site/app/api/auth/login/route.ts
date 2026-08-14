@@ -1,18 +1,17 @@
 import { randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
+import { getCognitoEnvironmentVariables } from "@/utilities/cognito";
 
 //This file simply redirects to cognito login.
 
 export async function GET(request: NextRequest) {
-  const domain = process.env.COGNITO_DOMAIN;
-  const clientId = process.env.COGNITO_CLIENT_ID;
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL;
-
-  if (!domain || !clientId || !appUrl) {
+  const envVariables = getCognitoEnvironmentVariables();
+  if (!envVariables) {
     return new NextResponse("Cognito environment variables are missing.", {
       status: 500,
     });
   }
+  const { domain, clientId, appUrl } = envVariables;
 
   const loginMode = request.nextUrl.searchParams.get("mode") ?? "login";
   const loginPath = loginMode == "login" ? "/login" : "/signup";
