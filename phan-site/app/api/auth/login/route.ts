@@ -1,9 +1,9 @@
 import { randomBytes } from "node:crypto";
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 
 //This file simply redirects to cognito login.
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   const domain = process.env.COGNITO_DOMAIN;
   const clientId = process.env.COGNITO_CLIENT_ID;
   const appUrl = process.env.NEXT_PUBLIC_APP_URL;
@@ -14,7 +14,9 @@ export async function GET() {
     });
   }
 
-  const loginUrl = new URL("/login", domain);
+  const loginMode = request.nextUrl.searchParams.get("mode") ?? "login";
+  const loginPath = loginMode == "login" ? "/login" : "/signup";
+  const loginUrl = new URL(loginPath, domain);
   const state = randomBytes(32).toString("base64");
 
   loginUrl.searchParams.set("client_id", clientId);
