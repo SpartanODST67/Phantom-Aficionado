@@ -1,6 +1,6 @@
-import { Pool, QueryResult } from "pg";
-import { Topic } from "../types";
-import { Topics } from "./tables";
+import { Pool } from "pg";
+import { Post, Topic } from "../types";
+import { Posts, Topics } from "./tables";
 
 export const dbPool = new Pool({
   ssl: {
@@ -53,4 +53,38 @@ export async function createTopic(title: string, creatorId?: string) {
   );
 
   return res.rows[0]?.id ?? null;
+}
+
+export async function getPosts(
+  topicId: number,
+  offset = 0,
+  limit = 10,
+): Promise<Post[]> {
+  const res = await dbPool.query<Posts>(
+    "SELECT * FROM posts WHERE topic_id = $1 ORDER BY create_time LIMIT $2 OFFSET $3",
+    [topicId, limit, offset],
+  );
+
+  return postDataToPost(res.rows);
+}
+
+async function postDataToPost(postData: Posts[]): Promise<Post[]> {
+  return postData.map((pd) => ({
+    poster: pd.poster_id ?? "anonymous",
+    content: pd.content,
+    postDate: new Date(pd.create_time).toLocaleDateString(),
+  }));
+}
+
+export async function createPost(
+  topicId: number,
+  content: string,
+  posterId?: string,
+) {
+  const res = await dbPool.query<Posts>(
+    "INSERT INTO posts(topic_id, content, poster_id) VALUES($1, $2, $3) RETURNING *",
+    [topicId, content, posterId ?? null],
+  );
+
+  return res;
 }
