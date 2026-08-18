@@ -1,7 +1,56 @@
-import { Pool } from "pg";
+import { Pool, QueryResult } from "pg";
+import { Topic } from "../types";
+import { Topics } from "./tables";
 
 export const dbPool = new Pool({
   ssl: {
     rejectUnauthorized: false,
   },
 });
+
+export async function getTopicList(
+  searchString: string | null,
+): Promise<Topic[]> {
+  console.log(searchString);
+
+  let query = "SELECT * FROM topics";
+  if (searchString) query += " WHERE title ILIKE '%' || $1 || '%'";
+  query += " ORDER BY create_time LIMIT 10";
+
+  let res = await dbPool.query<Topics>(
+    query,
+    searchString ? [searchString] : undefined,
+  );
+
+  return topicDataToTopic(res.rows);
+}
+
+export async function getTopic(topicId: string): Promise<Topic | null> {
+  const res = await dbPool.query("SELECT * FROM topics WHERE id = $1 LIMIT 1", [
+    topicId,
+  ]);
+  if (res.rows.length === 0) return null;
+
+  const [foundTopic] = res.rows;
+  const [topic] = await topicDataToTopic([foundTopic]);
+  return topic;
+}
+
+async function topicDataToTopic(topicData: Topics[]): Promise<Topic[]> {
+  return topicData.map((td) => ({
+    title: td.title,
+    topicId: `${td.id}`, //TODO fix the id type mismatch.
+    creator: td.creator_id ?? "anonymous",
+    posts: 0,
+    lastPostDate: new Date(td.create_time).toLocaleDateString(),
+  }));
+}
+
+export async function createTopic(title: string, creatorId?: string) {
+  const res = await dbPool.query<Partial<Topics>>(
+    "INSERT INTO topics(title, creator_id) VALUES ($1, $2) RETURNING id",
+    [title, creatorId ?? null],
+  );
+
+  return res.rows[0]?.id ?? null;
+}

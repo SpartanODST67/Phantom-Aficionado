@@ -2,7 +2,7 @@
 
 import { P5Border } from "@/components/p5Border";
 import { Topic as TopicData } from "@/utilities/types";
-import { useSearchParams } from "next/navigation";
+import { redirect, useSearchParams } from "next/navigation";
 import {
   Dispatch,
   SetStateAction,
@@ -136,12 +136,13 @@ function TopicCreation({
 }>) {
   const [submissionState, setSubmissionState] = useState(0);
 
+  // Topic gets submitted twice here.
   useEffect(() => {
     setIsCreating(true);
     setSubmissionState(0);
 
     createTopic(topicName)
-      .then((r) => setSubmissionState(1))
+      .then((r) => redirect(r.url))
       .catch((r) => setSubmissionState(2))
       .finally(() => setIsCreating(false));
 

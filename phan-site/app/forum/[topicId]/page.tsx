@@ -1,4 +1,6 @@
-import { getTopic } from "@/app/api/topics/route";
+"use server";
+
+import { getTopic } from "@/utilities/postgre/db";
 import TopicBody from "./TopicBody";
 
 export default async function Page({
@@ -12,6 +14,8 @@ export default async function Page({
 
   //Only possible because this is a server component.
   const topicData = await getTopic(topicId);
+
+  if (!topicData) return <div>Missing topic...</div>;
 
   const { page } = await searchParams;
   return <TopicBody {...topicData} page={page} />;
