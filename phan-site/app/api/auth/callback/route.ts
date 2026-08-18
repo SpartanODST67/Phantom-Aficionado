@@ -1,4 +1,8 @@
-import { getCognitoEnvironmentVariables } from "@/utilities/cognito";
+import {
+  cognitoVerifier,
+  getCognitoEnvironmentVariables,
+} from "@/utilities/cognito";
+import { AuthError } from "@/utilities/errors";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(request: NextRequest) {
@@ -10,7 +14,9 @@ export async function GET(request: NextRequest) {
     console.error(
       `Code: ${code !== null}, State: ${state !== null}, Saved State: ${savedState !== null}, State Match: ${state === savedState}`,
     );
-    return NextResponse.redirect(new URL("/profile?authError=1", request.url));
+    return NextResponse.redirect(
+      new URL(`/profile?authError=${AuthError.BadCallback}`, request.url),
+    );
   }
 
   const envVariables = getCognitoEnvironmentVariables();
@@ -42,16 +48,30 @@ export async function GET(request: NextRequest) {
   if (!tokenResponse.ok) {
     console.error("Token request failed.");
     return removeStateCookie(
-      NextResponse.redirect(new URL("/profile?authError=2", request.url)),
+      NextResponse.redirect(
+        new URL(`/profile?authError=${AuthError.BadResponse}`, request.url),
+      ),
     );
   }
 
   const tokens = (await tokenResponse.json()) as { id_token?: string };
 
-  if (!tokens.id_token) {
+  if (!tokens?.id_token) {
     console.error("No token provided.");
     return removeStateCookie(
-      NextResponse.redirect(new URL("/profile?authError=3", request.url)),
+      NextResponse.redirect(
+        new URL(`/profile?authError=${AuthError.MissingToken}`, request.url),
+      ),
+    );
+  }
+
+  const { id_token: idToken } = tokens;
+  try {
+    await cognitoVerifier.verify(idToken);
+  } catch (e) {
+    console.error(e);
+    return NextResponse.redirect(
+      new URL(`/profile?authError=${AuthError.BadToken}`, request.url),
     );
   }
 
