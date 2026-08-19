@@ -198,6 +198,7 @@ function TopicList() {
 
   useEffect(() => {
     setIsLoading(true);
+    setIsError(false);
 
     getTopics(searchString ?? undefined)
       .then((r) => setTopics(r))
@@ -206,7 +207,7 @@ function TopicList() {
         setIsError(true);
       })
       .finally(() => setIsLoading(false));
-  }, []);
+  }, [searchString]);
 
   if (isLoading) {
     if (searchString)

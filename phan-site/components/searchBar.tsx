@@ -16,7 +16,10 @@ export function SearchBar() {
   const onSubmit = useCallback(
     (e: SubmitEvent<HTMLFormElement>) => {
       e.preventDefault();
-      if (!value) return;
+      if (!value) {
+        router.replace("/forum");
+        return;
+      }
 
       console.log(`/forum?search=${encodeURIComponent(value)}`);
       router.replace(`/forum?search=${encodeURIComponent(value)}`);
