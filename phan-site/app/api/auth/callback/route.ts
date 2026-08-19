@@ -74,8 +74,7 @@ export async function GET(request: NextRequest) {
     const { "cognito:username": username, sub } =
       await cognitoVerifier.verify(idToken);
     if ((await getUserByCognitoSub(sub)) == null) {
-      const createdUser = createUserWithCognito(username, sub);
-      console.log(createdUser);
+      await createUserWithCognito(username, sub);
     }
   } catch (e) {
     console.error(e);
