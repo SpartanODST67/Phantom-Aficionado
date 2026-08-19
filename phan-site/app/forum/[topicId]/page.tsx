@@ -15,7 +15,7 @@ export default async function Page({
   if (Number.isNaN(tId)) return <div>Bad topic ...</div>;
 
   //Only possible because this is a server component.
-  const topicData = await getTopic(topicId);
+  const topicData = await getTopic(tId);
 
   if (!topicData) return <div>Missing topic...</div>;
 

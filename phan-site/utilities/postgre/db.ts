@@ -37,16 +37,39 @@ export async function getTopic(topicId: number): Promise<Topic | null> {
 }
 
 async function topicDataToTopic(topicData: Topics[]): Promise<Topic[]> {
-  return topicData.map((td) => ({
+  const creatorMap = await getTopicCreators(topicData);
+
+  const res = topicData.map((td) => ({
     title: td.title,
-    topicId: `${td.id}`, //TODO fix the id type mismatch.
-    creator: `${td.creator_id ?? "anonymous"}`,
+    topicId: td.id,
+    creator: td.creator_id
+      ? (creatorMap.get(td.id)?.username ?? "anonymous")
+      : "anonymous",
     posts: 0,
     lastPostDate: new Date(td.create_time).toLocaleDateString(),
   }));
+
+  return res;
 }
 
-export async function createTopic(title: string, creatorId?: string) {
+export async function getTopicCreators(topics: Topics[]) {
+  const cIds = new Set(
+    topics.map((t) => t.creator_id).filter((id) => id !== null),
+  );
+  const { rows: creators } = await dbPool.query<Users>(
+    "SELECT * FROM users WHERE id = ANY($1)",
+    [[...cIds]],
+  );
+  const creatorMap = new Map(creators.map((c) => [c.id, c]));
+
+  return new Map(
+    topics
+      .filter((t) => t.creator_id !== null)
+      .map((t) => [t.id, creatorMap.get(t.creator_id!)]),
+  );
+}
+
+export async function createTopic(title: string, creatorId?: number) {
   const res = await dbPool.query<Partial<Topics>>(
     "INSERT INTO topics(title, creator_id) VALUES ($1, $2) RETURNING id",
     [title, creatorId ?? null],

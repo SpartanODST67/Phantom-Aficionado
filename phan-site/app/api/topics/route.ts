@@ -1,11 +1,20 @@
-import { createTopic, getTopic, getTopicList } from "@/utilities/postgre/db";
+import { cognitoVerifier } from "@/utilities/cognito";
+import {
+  createTopic,
+  getTopic,
+  getTopicList,
+  getUserByCognitoSub,
+} from "@/utilities/postgre/db";
 import { NextRequest } from "next/server";
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const topicId = searchParams.get("topicId");
   if (topicId) {
-    let data = await getTopic(topicId);
+    const tId = Number.parseInt(topicId);
+    if (Number.isNaN(tId))
+      return Response.json({ error: "Invalid topic id." }, { status: 400 });
+    let data = await getTopic(tId);
 
     return Response.json(data);
   }
@@ -18,8 +27,15 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   const content = await req.json();
-  const topicId = await createTopic(content.topicTitle);
+  const cognitoToken = req.cookies.get("cognito-id-token")?.value;
+  let creatorId: number | undefined;
+  if (cognitoToken) {
+    const { sub } = await cognitoVerifier.verify(cognitoToken);
+    const { id } = await getUserByCognitoSub(sub);
+    creatorId = id;
+  }
 
+  const topicId = await createTopic(content.topicTitle, creatorId);
   if (!topicId) throw new Error("Failed to create topic");
 
   return Response.redirect(new URL(`/forum/${topicId}?page=1`, req.url), 303);
