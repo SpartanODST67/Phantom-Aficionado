@@ -56,10 +56,7 @@ export async function getTopicCreators(topics: Topics[]) {
   const cIds = new Set(
     topics.map((t) => t.creator_id).filter((id) => id !== null),
   );
-  const { rows: creators } = await dbPool.query<Users>(
-    "SELECT * FROM users WHERE id = ANY($1)",
-    [[...cIds]],
-  );
+  const creators = await getUsersByIds([...cIds]);
   const creatorMap = new Map(creators.map((c) => [c.id, c]));
 
   return new Map(
@@ -92,17 +89,35 @@ export async function getPosts(
 }
 
 async function postDataToPost(postData: Posts[]): Promise<Post[]> {
+  const posters = await getPostCreators(postData);
+
   return postData.map((pd) => ({
-    poster: `${pd.poster_id ?? "anonymous"}`,
+    poster: pd.poster_id
+      ? (posters.get(pd.id)?.username ?? "anonymous")
+      : "anonymous",
     content: pd.content,
     postDate: new Date(pd.create_time).toLocaleDateString(),
   }));
 }
 
+export async function getPostCreators(posts: Posts[]) {
+  const cIds = new Set(
+    posts.map((p) => p.poster_id).filter((id) => id !== null),
+  );
+  const creators = await getUsersByIds([...cIds]);
+  const creatorMap = new Map(creators.map((c) => [c.id, c]));
+
+  return new Map(
+    posts
+      .filter((p) => p.poster_id !== null)
+      .map((p) => [p.id, creatorMap.get(p.poster_id!)]),
+  );
+}
+
 export async function createPost(
   topicId: number,
   content: string,
-  posterId?: string,
+  posterId?: number,
 ) {
   const res = await dbPool.query<Posts>(
     "INSERT INTO posts(topic_id, content, poster_id) VALUES($1, $2, $3) RETURNING *",
@@ -133,10 +148,11 @@ export async function getUserByCognitoSub(cognitoSub: string) {
   return res.rows[0];
 }
 
-export async function getUserById(userId: number) {
-  const res = await dbPool.query<Users>("SELECT * FROM users WHERE id = $1", [
-    userId,
-  ]);
+export async function getUsersByIds(userIds: number[]) {
+  const { rows: users } = await dbPool.query<Users>(
+    "SELECT * FROM users WHERE id = ANY($1)",
+    [userIds],
+  );
 
-  return res.rows[0];
+  return users;
 }
