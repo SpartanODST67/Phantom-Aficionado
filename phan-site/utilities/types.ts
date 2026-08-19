@@ -8,7 +8,7 @@ export interface QuestionResponse {
 
 export interface Topic {
   title: string;
-  topicId: string;
+  topicId: number;
   creator: string;
   posts: number;
   lastPostDate: string;

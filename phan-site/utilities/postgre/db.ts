@@ -25,7 +25,7 @@ export async function getTopicList(
   return topicDataToTopic(res.rows);
 }
 
-export async function getTopic(topicId: string): Promise<Topic | null> {
+export async function getTopic(topicId: number): Promise<Topic | null> {
   const res = await dbPool.query("SELECT * FROM topics WHERE id = $1 LIMIT 1", [
     topicId,
   ]);

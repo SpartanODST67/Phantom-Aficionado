@@ -11,6 +11,8 @@ export default async function Page({
   searchParams: Promise<{ page?: string }>;
 }) {
   const { topicId } = await params;
+  const tId = Number.parseInt(topicId);
+  if (Number.isNaN(tId)) return <div>Bad topic ...</div>;
 
   //Only possible because this is a server component.
   const topicData = await getTopic(topicId);
