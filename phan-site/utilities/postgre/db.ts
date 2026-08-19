@@ -1,6 +1,6 @@
 import { Pool } from "pg";
 import { Post, Topic } from "../types";
-import { Posts, Topics } from "./tables";
+import { Posts, Topics, Users } from "./tables";
 
 export const dbPool = new Pool({
   ssl: {
@@ -40,7 +40,7 @@ async function topicDataToTopic(topicData: Topics[]): Promise<Topic[]> {
   return topicData.map((td) => ({
     title: td.title,
     topicId: `${td.id}`, //TODO fix the id type mismatch.
-    creator: td.creator_id ?? "anonymous",
+    creator: `${td.creator_id ?? "anonymous"}`,
     posts: 0,
     lastPostDate: new Date(td.create_time).toLocaleDateString(),
   }));
@@ -70,7 +70,7 @@ export async function getPosts(
 
 async function postDataToPost(postData: Posts[]): Promise<Post[]> {
   return postData.map((pd) => ({
-    poster: pd.poster_id ?? "anonymous",
+    poster: `${pd.poster_id ?? "anonymous"}`,
     content: pd.content,
     postDate: new Date(pd.create_time).toLocaleDateString(),
   }));
@@ -87,4 +87,33 @@ export async function createPost(
   );
 
   return res;
+}
+
+export async function createUserWithCognito(
+  username: string,
+  cognitoSub: string,
+) {
+  const res = await dbPool.query<Users>(
+    "INSERT INTO users(username, cognito_sub) VALUES ($1, $2) RETURNING *",
+    [username, cognitoSub],
+  );
+
+  return res;
+}
+
+export async function getUserByCognitoSub(cognitoSub: string) {
+  const res = await dbPool.query<Users>(
+    "SELECT * FROM users WHERE cognito_sub = $1",
+    [cognitoSub],
+  );
+
+  return res.rows[0];
+}
+
+export async function getUserById(userId: number) {
+  const res = await dbPool.query<Users>("SELECT * FROM users WHERE id = $1", [
+    userId,
+  ]);
+
+  return res.rows[0];
 }

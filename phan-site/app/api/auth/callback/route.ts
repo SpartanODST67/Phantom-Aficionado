@@ -3,6 +3,10 @@ import {
   getCognitoEnvironmentVariables,
 } from "@/utilities/cognito";
 import { AuthError } from "@/utilities/errors";
+import {
+  createUserWithCognito,
+  getUserByCognitoSub,
+} from "@/utilities/postgre/db";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(request: NextRequest) {
@@ -67,7 +71,12 @@ export async function GET(request: NextRequest) {
 
   const { id_token: idToken } = tokens;
   try {
-    await cognitoVerifier.verify(idToken);
+    const { "cognito:username": username, sub } =
+      await cognitoVerifier.verify(idToken);
+    if ((await getUserByCognitoSub(sub)) == null) {
+      const createdUser = createUserWithCognito(username, sub);
+      console.log(createdUser);
+    }
   } catch (e) {
     console.error(e);
     return NextResponse.redirect(
