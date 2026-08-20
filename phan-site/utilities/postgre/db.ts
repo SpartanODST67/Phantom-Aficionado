@@ -44,7 +44,7 @@ export async function getTopic(topicId: number): Promise<Topic | null> {
 }
 
 async function topicDataToTopic(topicData: Topics[]): Promise<Topic[]> {
-  const creatorMap = await getTopicCreators(topicData);
+  const creatorMap = await getDataCreators("creator_id", topicData);
 
   const res = topicData.map((td) => ({
     title: td.title,
@@ -57,22 +57,6 @@ async function topicDataToTopic(topicData: Topics[]): Promise<Topic[]> {
   }));
 
   return res;
-}
-
-export async function getTopicCreators(
-  topics: Topics[],
-): Promise<Map<number, Users | undefined>> {
-  const cIds = new Set(
-    topics.map((t) => t.creator_id).filter((id) => id !== null),
-  );
-  const creators = await getUsersByIds([...cIds]);
-  const creatorMap = new Map(creators.map((c) => [c.id, c]));
-
-  return new Map(
-    topics
-      .filter((t) => t.creator_id !== null)
-      .map((t) => [t.id, creatorMap.get(t.creator_id!)]),
-  );
 }
 
 export async function createTopic(
@@ -101,7 +85,7 @@ export async function getPosts(
 }
 
 async function postDataToPost(postData: Posts[]): Promise<Post[]> {
-  const posters = await getPostCreators(postData);
+  const posters = await getDataCreators("poster_id", postData);
 
   return postData.map((pd) => ({
     poster: pd.poster_id
@@ -110,22 +94,6 @@ async function postDataToPost(postData: Posts[]): Promise<Post[]> {
     content: pd.content,
     postDate: new Date(pd.create_time).toLocaleDateString(),
   }));
-}
-
-export async function getPostCreators(
-  posts: Posts[],
-): Promise<Map<number, Users | undefined>> {
-  const cIds = new Set(
-    posts.map((p) => p.poster_id).filter((id) => id !== null),
-  );
-  const creators = await getUsersByIds([...cIds]);
-  const creatorMap = new Map(creators.map((c) => [c.id, c]));
-
-  return new Map(
-    posts
-      .filter((p) => p.poster_id !== null)
-      .map((p) => [p.id, creatorMap.get(p.poster_id!)]),
-  );
 }
 
 export async function createPost(
@@ -227,10 +195,48 @@ export async function answerSurveyQuestion(
   comment: string | null = null,
   submitter_id: number | null = null,
 ): Promise<SurveyAnswers> {
+  if (comment?.length === 0) comment = null;
+
   const { rows } = await dbPool.query<SurveyAnswers>(
     "INSERT INTO survey_answers(question_id, submitter_id, comment, response) VALUES ($1, $2, $3, $4) RETURNING *",
     [question_id, submitter_id, comment, response],
   );
 
   return rows[0];
+}
+
+export async function getLatestSurveyComments(questionId: number, limit = 10) {
+  const { rows } = await dbPool.query<{
+    id: number;
+    comment: string;
+    submitter_id: number | null;
+  }>(
+    "SELECT comment, submitter_id FROM survey_answers WHERE comment IS NOT NULL AND question_id = $1 ORDER BY create_time DESC LIMIT $2",
+    [questionId, limit],
+  );
+
+  const commentCreators = await getDataCreators("submitter_id", rows);
+  return rows.map((r) => ({
+    poster: r.submitter_id
+      ? (commentCreators.get(r.id)?.username ?? "Anon")
+      : "Anon",
+    comment: r.comment,
+  }));
+}
+
+export async function getDataCreators<
+  K extends string,
+  T extends { id: number } & Record<K, number | null>,
+>(creatorKey: K, data: T[]): Promise<Map<number, Users | undefined>> {
+  const cIds = new Set(
+    data.map((d) => d[creatorKey]).filter((id) => id !== null),
+  );
+  const creators = await getUsersByIds([...cIds]);
+  const creatorMap = new Map(creators.map((c) => [c.id, c]));
+
+  return new Map(
+    data
+      .filter((d) => d[creatorKey] !== null)
+      .map((d) => [d.id, creatorMap.get(d[creatorKey]!)]),
+  );
 }

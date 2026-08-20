@@ -9,6 +9,7 @@ import { P5Border } from "@/components/p5Border";
 import { BackgroundAlternative } from "@/components/p5Background";
 import Button from "@/components/button";
 import { answerSurvey } from "@/utilities/apiRequests/answerSurvey";
+import { getSurveyComments } from "@/utilities/apiRequests/getSurveyComments";
 
 export default function SurveyView() {
   return (
@@ -58,7 +59,7 @@ function QuestionBox() {
         <Question {...questionData} />
         <YesPercentage percentage={yesPercent} />
         <PercentageBar percentage={yesPercent} />
-        <SampleResponse />
+        <SampleResponse questionId={questionData.questionId} />
         <ResponseInput questionId={questionData.questionId} />
       </>
     );
@@ -134,8 +135,38 @@ function PercentageBar({ percentage }: Readonly<{ percentage: number }>) {
   );
 }
 
-function SampleResponse() {
-  return <p className="text-white text-stroke-p5-maroon text-xl">Response</p>;
+function SampleResponse({ questionId }: { questionId: number }) {
+  const [messages, setMessages] = useState<
+    { poster: string; comment: string }[] | null
+  >(null);
+  const [curMsg, setCurMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    getSurveyComments(questionId)
+      .then((val) => setMessages(val))
+      .catch((_) => console.error("Failed to fetch messages."));
+  }, [questionId]);
+
+  useEffect(() => {
+    if (!messages) return;
+
+    let timeout: NodeJS.Timeout;
+
+    const randomizeMsg = () => {
+      const { poster, comment } =
+        messages[Math.floor(Math.random() * messages.length)];
+      setCurMsg(`${poster}: ${comment}`);
+      timeout = setTimeout(randomizeMsg, 5000);
+    };
+
+    randomizeMsg();
+
+    return () => {
+      if (timeout) clearTimeout(timeout);
+    };
+  }, [messages]);
+
+  return <p className="text-white text-stroke-p5-maroon text-xl">{curMsg}</p>;
 }
 
 function ResponseInput({ questionId }: { questionId: number }) {

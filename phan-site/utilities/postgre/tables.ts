@@ -32,6 +32,7 @@ export interface SurveyAnswers {
   submitter_id: number | null;
   comment: string | null;
   response: boolean;
+  create_time: Date;
 }
 
 export interface SurveyQuestionHighlights {
