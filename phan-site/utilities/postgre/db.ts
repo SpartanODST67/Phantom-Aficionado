@@ -184,6 +184,7 @@ export async function getSurveyQuestion(): Promise<SurveyQuestion | null> {
   );
 
   return {
+    questionId: question.id,
     question: question.question,
     highlightedWords,
     totalAnswers,
@@ -220,4 +221,16 @@ export async function getSurveyResponseCounts(question_id: number) {
   };
 }
 
-export async function answerSurveyQuestion() {}
+export async function answerSurveyQuestion(
+  question_id: number,
+  response: boolean,
+  comment: string | null = null,
+  submitter_id: number | null = null,
+): Promise<SurveyAnswers> {
+  const { rows } = await dbPool.query<SurveyAnswers>(
+    "INSERT INTO survey_answers(question_id, submitter_id, comment, response) VALUES ($1, $2, $3, $4) RETURNING *",
+    [question_id, submitter_id, comment, response],
+  );
+
+  return rows[0];
+}

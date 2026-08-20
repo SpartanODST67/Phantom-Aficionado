@@ -1,4 +1,5 @@
 export interface SurveyQuestion {
+  questionId: number;
   question: string;
   highlightedWords: string[];
   yesCount: number;

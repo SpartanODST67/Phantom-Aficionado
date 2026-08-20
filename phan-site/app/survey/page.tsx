@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { getQuestionData } from "@/utilities/apiRequests/getSurveyQuestion";
 import { SurveyQuestion } from "@/utilities/types";
 import MainContent from "@/components/mainContent";
 import NavButton from "@/components/navButton";
 import { P5Border } from "@/components/p5Border";
 import { BackgroundAlternative } from "@/components/p5Background";
+import Button from "@/components/button";
+import { answerSurvey } from "@/utilities/apiRequests/answerSurvey";
 
 export default function SurveyView() {
   return (
@@ -57,7 +59,7 @@ function QuestionBox() {
         <YesPercentage percentage={yesPercent} />
         <PercentageBar percentage={yesPercent} />
         <SampleResponse />
-        <ResponseInput />
+        <ResponseInput questionId={questionData.questionId} />
       </>
     );
   }
@@ -136,14 +138,67 @@ function SampleResponse() {
   return <p className="text-white text-stroke-p5-maroon text-xl">Response</p>;
 }
 
-function ResponseInput() {
+function ResponseInput({ questionId }: { questionId: number }) {
+  const [comment, setComment] = useState("");
+  const [response, setResponse] = useState<boolean | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isError, setIsError] = useState(false);
+
+  const submit = useCallback(() => {
+    if (!questionId || response === null) return;
+    setIsSubmitting(true);
+
+    answerSurvey(questionId, response, comment.length == 0 ? null : comment)
+      .then((_) => window.location.reload())
+      .catch((_) => setIsError(true));
+  }, [questionId, comment, response]);
+
+  if (isError)
+    return (
+      <div>
+        Something went wrong submitting your response. Please try again later.
+      </div>
+    );
+
+  if (isSubmitting) return <div>Submitting...</div>;
+
   return (
-    <P5Border>
-      <textarea
-        className="text-white bg-black"
-        placeholder="Enter your response here..."
-      />
-    </P5Border>
+    <form
+      className="flex flex-col gap-2 w-full items-center"
+      onSubmit={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        submit();
+      }}
+    >
+      <P5Border>
+        <textarea
+          className="text-white bg-black"
+          placeholder="Enter your response here..."
+          value={comment}
+          onChange={(e) => setComment(e.target.value)}
+        />
+      </P5Border>
+      <div className="flex flex-row justify-between px-2 gap-5">
+        <div className="flex flex-row gap-1">
+          <input
+            type="checkbox"
+            checked={response !== null && response === true}
+            onChange={(_) => setResponse(true)}
+          />
+          <p className="font-bangers text-2xl text-stroke-black">Yes</p>
+        </div>
+        <div className="flex flex-row gap-1">
+          <input
+            type="checkbox"
+            checked={response !== null && response === false}
+            onChange={(_) => setResponse(false)}
+          />
+          <p className="font-bangers text-2xl text-stroke-black">No</p>
+        </div>
+      </div>
+      <Button type="submit">Submit</Button>
+    </form>
   );
 }
 
