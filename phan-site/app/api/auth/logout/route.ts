@@ -1,4 +1,8 @@
-import { getCognitoEnvironmentVariables } from "@/utilities/cognito";
+import {
+  COGNITO_ID_TOKEN_KEY,
+  CONGITO_OAUTH_STATE_KEY,
+  getCognitoEnvironmentVariables,
+} from "@/utilities/cognito";
 import { NextResponse } from "next/server";
 
 export async function GET() {
@@ -16,8 +20,8 @@ export async function GET() {
   logoutUrl.searchParams.set("logout_uri", `${appUrl}/profile/`);
 
   const response = NextResponse.redirect(logoutUrl);
-  response.cookies.delete("cognito-id-token");
-  response.cookies.delete("cognito-oauth-state");
+  response.cookies.delete(COGNITO_ID_TOKEN_KEY);
+  response.cookies.delete(CONGITO_OAUTH_STATE_KEY);
 
   return response;
 }

@@ -1,8 +1,9 @@
 import { randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { getCognitoEnvironmentVariables } from "@/utilities/cognito";
-
-//This file simply redirects to cognito login.
+import {
+  CONGITO_OAUTH_STATE_KEY,
+  getCognitoEnvironmentVariables,
+} from "@/utilities/cognito";
 
 export async function GET(request: NextRequest) {
   const envVariables = getCognitoEnvironmentVariables();
@@ -26,7 +27,7 @@ export async function GET(request: NextRequest) {
 
   const response = NextResponse.redirect(loginUrl);
 
-  response.cookies.set("cognito-oauth-state", state, {
+  response.cookies.set(CONGITO_OAUTH_STATE_KEY, state, {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",

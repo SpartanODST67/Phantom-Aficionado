@@ -1,4 +1,4 @@
-import { cognitoVerifier } from "@/utilities/cognito";
+import { COGNITO_ID_TOKEN_KEY, cognitoVerifier } from "@/utilities/cognito";
 import {
   createTopic,
   getTopic,
@@ -27,7 +27,7 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   const content = await req.json();
-  const cognitoToken = req.cookies.get("cognito-id-token")?.value;
+  const cognitoToken = req.cookies.get(COGNITO_ID_TOKEN_KEY)?.value;
   let creatorId: number | undefined;
   if (cognitoToken) {
     const { sub } = await cognitoVerifier.verify(cognitoToken);

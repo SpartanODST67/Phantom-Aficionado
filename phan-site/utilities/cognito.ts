@@ -1,5 +1,8 @@
 import { CognitoJwtVerifier } from "aws-jwt-verify";
 
+export const COGNITO_ID_TOKEN_KEY = "cognito-id-token" as const;
+export const CONGITO_OAUTH_STATE_KEY = "cognito-oauth-state" as const;
+
 const { COGNITO_USER_POOL_ID: userPoolId, COGNITO_CLIENT_ID: clientId } =
   process.env;
 

@@ -1,5 +1,7 @@
 import {
+  COGNITO_ID_TOKEN_KEY,
   cognitoVerifier,
+  CONGITO_OAUTH_STATE_KEY,
   getCognitoEnvironmentVariables,
 } from "@/utilities/cognito";
 import { AuthError } from "@/utilities/errors";
@@ -12,7 +14,7 @@ import { NextRequest, NextResponse } from "next/server";
 export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code");
   const state = request.nextUrl.searchParams.get("state");
-  const savedState = request.cookies.get("cognito-oauth-state")?.value;
+  const savedState = request.cookies.get(CONGITO_OAUTH_STATE_KEY)?.value;
 
   if (!code || !state || state !== savedState) {
     console.error(
@@ -84,7 +86,7 @@ export async function GET(request: NextRequest) {
   }
 
   const response = NextResponse.redirect(new URL("/profile", request.url));
-  response.cookies.set("cognito-id-token", tokens.id_token, {
+  response.cookies.set(COGNITO_ID_TOKEN_KEY, tokens.id_token, {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
@@ -94,6 +96,6 @@ export async function GET(request: NextRequest) {
 }
 
 function removeStateCookie(resp: NextResponse) {
-  resp.cookies.delete("cognito-oauth-state");
+  resp.cookies.delete(CONGITO_OAUTH_STATE_KEY);
   return resp;
 }
