@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { getQuestionData } from "@/utilities/apiRequests/getSurveyQuestion";
-import { QuestionResponse } from "@/utilities/types";
+import { SurveyQuestion } from "@/utilities/types";
 import MainContent from "@/components/mainContent";
 import NavButton from "@/components/navButton";
 import { P5Border } from "@/components/p5Border";
@@ -24,18 +24,21 @@ export default function SurveyView() {
 }
 
 function QuestionBox() {
+  const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isError, setIsError] = useState<boolean>(false);
-  const [questionData, setQuestionData] = useState<QuestionResponse | null>(
-    null,
-  );
+  const [questionData, setQuestionData] = useState<SurveyQuestion | null>(null);
 
   useEffect(() => {
+    setIsLoading(true);
     setIsError(false);
     setQuestionData(null);
     getQuestionData()
       .then((r) => setQuestionData(r))
-      .catch(() => setIsError(true));
+      .catch(() => setIsError(true))
+      .finally(() => setIsLoading(false));
   }, []);
+
+  if (isLoading) return <h1>Loading...</h1>;
 
   if (isError) {
     return (
@@ -45,22 +48,24 @@ function QuestionBox() {
 
   if (questionData) {
     const yesPercent =
-      (questionData.yesCount / questionData.totalAnswers) * 100;
+      questionData.totalAnswers === 0
+        ? 0
+        : (questionData.yesCount / questionData.totalAnswers) * 100;
     return (
       <>
         <Question {...questionData} />
         <YesPercentage percentage={yesPercent} />
-        <PercentageBar percentage={75} />
+        <PercentageBar percentage={yesPercent} />
         <SampleResponse />
         <ResponseInput />
       </>
     );
   }
 
-  return <h1>Loading...</h1>;
+  return <h1>Failed to find survey question.</h1>;
 }
 
-function Question({ question, highlightedWords }: Readonly<QuestionResponse>) {
+function Question({ question, highlightedWords }: Readonly<SurveyQuestion>) {
   const regex = new RegExp(
     `(${highlightedWords.map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`,
     "gi",

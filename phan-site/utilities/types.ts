@@ -1,4 +1,4 @@
-export interface QuestionResponse {
+export interface SurveyQuestion {
   question: string;
   highlightedWords: string[];
   yesCount: number;

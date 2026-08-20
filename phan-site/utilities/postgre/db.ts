@@ -1,6 +1,13 @@
-import { Pool } from "pg";
-import { Post, Topic } from "../types";
-import { Posts, Topics, Users } from "./tables";
+import { Pool, QueryResult } from "pg";
+import { Post, SurveyQuestion, Topic } from "../types";
+import {
+  Posts,
+  SurveyAnswers,
+  SurveyQuestionHighlights,
+  SurveyQuestions,
+  Topics,
+  Users,
+} from "./tables";
 
 export const dbPool = new Pool({
   ssl: {
@@ -52,7 +59,9 @@ async function topicDataToTopic(topicData: Topics[]): Promise<Topic[]> {
   return res;
 }
 
-export async function getTopicCreators(topics: Topics[]) {
+export async function getTopicCreators(
+  topics: Topics[],
+): Promise<Map<number, Users | undefined>> {
   const cIds = new Set(
     topics.map((t) => t.creator_id).filter((id) => id !== null),
   );
@@ -66,7 +75,10 @@ export async function getTopicCreators(topics: Topics[]) {
   );
 }
 
-export async function createTopic(title: string, creatorId?: number) {
+export async function createTopic(
+  title: string,
+  creatorId?: number,
+): Promise<number | null> {
   const res = await dbPool.query<Partial<Topics>>(
     "INSERT INTO topics(title, creator_id) VALUES ($1, $2) RETURNING id",
     [title, creatorId ?? null],
@@ -100,7 +112,9 @@ async function postDataToPost(postData: Posts[]): Promise<Post[]> {
   }));
 }
 
-export async function getPostCreators(posts: Posts[]) {
+export async function getPostCreators(
+  posts: Posts[],
+): Promise<Map<number, Users | undefined>> {
   const cIds = new Set(
     posts.map((p) => p.poster_id).filter((id) => id !== null),
   );
@@ -118,7 +132,7 @@ export async function createPost(
   topicId: number,
   content: string,
   posterId?: number,
-) {
+): Promise<QueryResult<Posts>> {
   const res = await dbPool.query<Posts>(
     "INSERT INTO posts(topic_id, content, poster_id) VALUES($1, $2, $3) RETURNING *",
     [topicId, content, posterId ?? null],
@@ -130,7 +144,7 @@ export async function createPost(
 export async function createUserWithCognito(
   username: string,
   cognitoSub: string,
-) {
+): Promise<QueryResult<Users>> {
   const res = await dbPool.query<Users>(
     "INSERT INTO users(username, cognito_sub) VALUES ($1, $2) RETURNING *",
     [username, cognitoSub],
@@ -139,7 +153,7 @@ export async function createUserWithCognito(
   return res;
 }
 
-export async function getUserByCognitoSub(cognitoSub: string) {
+export async function getUserByCognitoSub(cognitoSub: string): Promise<Users> {
   const res = await dbPool.query<Users>(
     "SELECT * FROM users WHERE cognito_sub = $1",
     [cognitoSub],
@@ -148,7 +162,7 @@ export async function getUserByCognitoSub(cognitoSub: string) {
   return res.rows[0];
 }
 
-export async function getUsersByIds(userIds: number[]) {
+export async function getUsersByIds(userIds: number[]): Promise<Users[]> {
   const { rows: users } = await dbPool.query<Users>(
     "SELECT * FROM users WHERE id = ANY($1)",
     [userIds],
@@ -156,3 +170,54 @@ export async function getUsersByIds(userIds: number[]) {
 
   return users;
 }
+
+export async function getSurveyQuestion(): Promise<SurveyQuestion | null> {
+  const { rows } = await dbPool.query<SurveyQuestions>(
+    "SELECT * FROM survey_questions ORDER BY create_time DESC LIMIT 1",
+  );
+  const [question] = rows;
+  if (!question) return null;
+
+  const highlightedWords = await getSurveyQuestionHighlights(question.id);
+  const { totalAnswers, yesCount, noCount } = await getSurveyResponseCounts(
+    question.id,
+  );
+
+  return {
+    question: question.question,
+    highlightedWords,
+    totalAnswers,
+    yesCount,
+    noCount,
+  };
+}
+
+export async function getSurveyQuestionHighlights(
+  question_id: number,
+): Promise<string[]> {
+  const { rows } = await dbPool.query<SurveyQuestionHighlights>(
+    "SELECT * FROM survey_question_highlights WHERE question_id = $1",
+    [question_id],
+  );
+
+  return rows.map((r) => r.word);
+}
+
+export async function getSurveyResponseCounts(question_id: number) {
+  const { rows } = await dbPool.query<SurveyAnswers>(
+    "SELECT * FROM survey_answers WHERE question_id = $1",
+    [question_id],
+  );
+
+  const totalAnswers = rows.length;
+  const yesCount = rows.filter((r) => r.response).length;
+  const noCount = totalAnswers - yesCount;
+
+  return {
+    totalAnswers,
+    yesCount,
+    noCount,
+  };
+}
+
+export async function answerSurveyQuestion() {}

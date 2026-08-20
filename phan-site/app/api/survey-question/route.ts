@@ -1,13 +1,6 @@
-import type { QuestionResponse } from "@/utilities/types";
+import { getSurveyQuestion } from "@/utilities/postgre/db";
 
 export async function GET() {
-  let data: QuestionResponse = {
-    question: "Do you believe in the Phantom Thieves?",
-    highlightedWords: ["Phantom", "Thieves"],
-    yesCount: 67,
-    noCount: 10,
-    totalAnswers: 1000,
-  };
-
+  let data = await getSurveyQuestion();
   return Response.json(data, { status: 200 });
 }

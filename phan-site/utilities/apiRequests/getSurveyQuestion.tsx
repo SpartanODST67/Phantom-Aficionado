@@ -1,6 +1,6 @@
-import type { QuestionResponse } from "@/utilities/types";
+import type { SurveyQuestion } from "@/utilities/types";
 
-export async function getQuestionData(): Promise<QuestionResponse> {
+export async function getQuestionData(): Promise<SurveyQuestion> {
   const response = await fetch("api/survey-question");
 
   if (!response.ok) {
