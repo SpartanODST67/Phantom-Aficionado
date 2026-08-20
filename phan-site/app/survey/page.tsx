@@ -112,20 +112,20 @@ function YesPercentage({ percentage }: Readonly<{ percentage: number }>) {
 
 function PercentageBar({ percentage }: Readonly<{ percentage: number }>) {
   return (
-    <div className="relative flex justify-center w-[75%] h-8 -gap-2">
-      <div className="w-full h-full border-4 border-white -skew-5 rotate-3">
-        <div className="absolute top-0 bottom-0 left-0 right-0 -z-1 w-full h-full bg-p5-black opacity-75" />
+    <div className="relative flex justify-center w-[75%] h-10 -gap-2">
+      <P5Border offset={25}>
+        <div className="w-65 h-6 bg-p5-black" />
         <div
           className="bg-p5-red h-full"
           style={{
             width: `${percentage}%`,
           }}
         />
-      </div>
-      <p className="absolute -left-2.5 -bottom-5 font-bangers text-2xl text-stroke-black">
+      </P5Border>
+      <p className="absolute -left-2.5 -bottom-5 font-bangers text-3xl text-stroke-black">
         YES
       </p>
-      <p className="absolute -right-2.5 -bottom-2.5 font-bangers text-2xl text-stroke-black">
+      <p className="absolute -right-2.5 -bottom-5 font-bangers text-3xl text-stroke-black">
         NO
       </p>
     </div>

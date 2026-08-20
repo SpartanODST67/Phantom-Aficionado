@@ -33,7 +33,6 @@ export function P5Border({
   const skew = useMemo(() => {
     if (!size.width || !size.height) return 0;
 
-    // Example calculation
     return Math.atan(offset / size.width) * (180 / Math.PI) * 0.1;
   }, [size]);
 
