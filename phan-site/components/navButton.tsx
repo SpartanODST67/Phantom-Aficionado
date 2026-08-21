@@ -31,3 +31,35 @@ export default function NavButton({
     </Link>
   );
 }
+
+export function HomeButton({ ...props }: Omit<buttonProps, "href">) {
+  return (
+    <NavButton href="/" {...props}>
+      Home
+    </NavButton>
+  );
+}
+
+export function ForumButton({ ...props }: Omit<buttonProps, "href">) {
+  return (
+    <NavButton href="/forum" {...props}>
+      Forum
+    </NavButton>
+  );
+}
+
+export function SurveyButton({ ...props }: Omit<buttonProps, "href">) {
+  return (
+    <NavButton href="/survey" {...props}>
+      Survey
+    </NavButton>
+  );
+}
+
+export function ProfileButton({ ...props }: Omit<buttonProps, "href">) {
+  return (
+    <NavButton href="/profile" {...props}>
+      Profile
+    </NavButton>
+  );
+}

@@ -1,5 +1,5 @@
 import MainContent from "@/components/mainContent";
-import NavButton from "@/components/navButton";
+import NavButton, { HomeButton } from "@/components/navButton";
 import { BackgroundAlternative } from "@/components/p5Background";
 import { P5Border } from "@/components/p5Border";
 import { auth, Session } from "@/utilities/auth";
@@ -11,7 +11,7 @@ export default async function Page() {
     <div className="flex flex-1 relative w-screen min-h-0 overflow-hidden">
       <MainContent className="items-center justify-center my-8 gap-4 overflow-x-hidden overflow-y-auto">
         <div className="flex flex-row w-full justify-start">
-          <NavButton href="/">Home</NavButton>
+          <HomeButton />
         </div>
         <ProfileContent session={session} />
       </MainContent>

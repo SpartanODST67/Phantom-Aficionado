@@ -1,5 +1,9 @@
 import MainContent from "@/components/mainContent";
-import NavButton from "@/components/navButton";
+import {
+  ForumButton,
+  ProfileButton,
+  SurveyButton,
+} from "@/components/navButton";
 import { Background } from "@/components/p5Background";
 
 export default function Home() {
@@ -51,15 +55,9 @@ function Greeting() {
 function Nav() {
   return (
     <div className="flex flex-col w-[33%] gap-4">
-      <NavButton className="w-[75%]" href="/">
-        Profile
-      </NavButton>
-      <NavButton className="w-[75%] ml-8" href="/forum">
-        Forum
-      </NavButton>
-      <NavButton className="w-[75%] ml-1" href="/survey">
-        Survey
-      </NavButton>
+      <ProfileButton className="w-[75%]" />
+      <ForumButton className="w-[75%] ml-8" />
+      <SurveyButton className="w-[75%] ml-1" />
     </div>
   );
 }

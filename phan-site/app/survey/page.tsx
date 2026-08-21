@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { getQuestionData } from "@/utilities/apiRequests/getSurveyQuestion";
 import { SurveyQuestion } from "@/utilities/types";
 import MainContent from "@/components/mainContent";
-import NavButton from "@/components/navButton";
+import NavButton, { ForumButton, HomeButton } from "@/components/navButton";
 import { P5Border } from "@/components/p5Border";
 import { BackgroundAlternative } from "@/components/p5Background";
 import Button from "@/components/button";
@@ -236,12 +236,8 @@ function ResponseInput({ questionId }: { questionId: number }) {
 function Nav() {
   return (
     <div className="flex flex-row w-full justify-center gap-2">
-      <NavButton className="w-[30%]" href="/">
-        Home
-      </NavButton>
-      <NavButton className="w-[30%]" href="/">
-        Forum
-      </NavButton>
+      <HomeButton className="w-[30%]" />
+      <ForumButton className="w-[30%]" />
     </div>
   );
 }
