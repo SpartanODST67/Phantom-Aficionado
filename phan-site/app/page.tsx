@@ -44,9 +44,9 @@ function Greeting() {
         and wish for action!
       </p>
       <p className="text-xs opacity-25 text-center">
-        I probably don't have to say this, but the Phantom Thieves don't
-        actually exist, so don't use this forum in the same way the characters
-        do in the game.
+        I probably don&apos;t have to say this, but the Phantom Thieves
+        don&apos;t actually exist, so don&apos;t use this forum in the same way
+        the characters do in the game.
       </p>
     </div>
   );

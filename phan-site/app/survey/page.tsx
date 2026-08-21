@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { getQuestionData } from "@/utilities/apiRequests/getSurveyQuestion";
 import { SurveyQuestion } from "@/utilities/types";
 import MainContent from "@/components/mainContent";
-import NavButton, { ForumButton, HomeButton } from "@/components/navButton";
+import { ForumButton, HomeButton } from "@/components/navButton";
 import { P5Border } from "@/components/p5Border";
 import { BackgroundAlternative } from "@/components/p5Background";
 import Button from "@/components/button";
@@ -32,7 +32,7 @@ function QuestionBox() {
   const [questionData, setQuestionData] = useState<SurveyQuestion | null>(null);
 
   useEffect(() => {
-    setIsLoading(true);
+    setIsLoading(true); //eslint-disable-line react-hooks/set-state-in-effect
     setIsError(false);
     setQuestionData(null);
     getQuestionData()
@@ -144,7 +144,7 @@ function SampleResponse({ questionId }: { questionId: number }) {
   useEffect(() => {
     getSurveyComments(questionId)
       .then((val) => setMessages(val))
-      .catch((_) => console.error("Failed to fetch messages."));
+      .catch(() => console.error("Failed to fetch messages."));
   }, [questionId]);
 
   useEffect(() => {
@@ -180,8 +180,8 @@ function ResponseInput({ questionId }: { questionId: number }) {
     setIsSubmitting(true);
 
     answerSurvey(questionId, response, comment.length == 0 ? null : comment)
-      .then((_) => window.location.reload())
-      .catch((_) => setIsError(true));
+      .then(() => window.location.reload())
+      .catch(() => setIsError(true));
   }, [questionId, comment, response]);
 
   if (isError)
@@ -215,7 +215,7 @@ function ResponseInput({ questionId }: { questionId: number }) {
           <input
             type="checkbox"
             checked={response !== null && response === true}
-            onChange={(_) => setResponse(true)}
+            onChange={() => setResponse(true)}
           />
           <p className="font-bangers text-2xl text-stroke-black">Yes</p>
         </div>
@@ -223,7 +223,7 @@ function ResponseInput({ questionId }: { questionId: number }) {
           <input
             type="checkbox"
             checked={response !== null && response === false}
-            onChange={(_) => setResponse(false)}
+            onChange={() => setResponse(false)}
           />
           <p className="font-bangers text-2xl text-stroke-black">No</p>
         </div>

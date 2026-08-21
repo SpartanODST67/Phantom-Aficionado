@@ -1,5 +1,3 @@
-import { redirect } from "next/dist/server/api-utils";
-
 export async function createTopic(topicTitle: string) {
   const body = {
     topicTitle,

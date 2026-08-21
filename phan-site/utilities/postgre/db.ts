@@ -24,7 +24,7 @@ export async function getTopicList(
   if (searchString) query += " WHERE title ILIKE '%' || $1 || '%'";
   query += " ORDER BY create_time LIMIT 10";
 
-  let res = await dbPool.query<Topics>(
+  const res = await dbPool.query<Topics>(
     query,
     searchString ? [searchString] : undefined,
   );

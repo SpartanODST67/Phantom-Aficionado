@@ -1,10 +1,10 @@
 export async function getPosts(
-  topicId: string,
+  topicId: number,
   page: string,
   postsPerPage = 10,
 ) {
   const searchParams = new URLSearchParams();
-  searchParams.set("topicId", topicId);
+  searchParams.set("topicId", topicId.toString());
   searchParams.set("page", page);
   searchParams.set("postsPerPage", postsPerPage.toString());
 

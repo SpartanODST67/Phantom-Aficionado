@@ -25,7 +25,7 @@ export function SearchBar() {
       console.log(`/forum?search=${encodeURIComponent(value)}`);
       router.replace(`/forum?search=${encodeURIComponent(value)}`);
     },
-    [value],
+    [value, router],
   );
 
   return (

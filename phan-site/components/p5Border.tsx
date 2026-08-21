@@ -34,7 +34,7 @@ export function P5Border({
     if (!size.width || !size.height) return 0;
 
     return Math.atan(offset / size.width) * (180 / Math.PI) * 0.1;
-  }, [size]);
+  }, [size, offset]);
 
   return (
     <div

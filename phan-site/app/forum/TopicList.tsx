@@ -48,7 +48,7 @@ function CreateTopicModal({
 
   const closeModal = useCallback(() => {
     if (!isCreating) setIsOpen(false);
-  }, [isCreating]);
+  }, [isCreating]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const modalContent = useMemo(() => {
     switch (page) {
@@ -137,19 +137,20 @@ function TopicCreation({
   const [submissionState, setSubmissionState] = useState(0);
 
   // Topic gets submitted twice here.
+  //Strict mode, duh.
   useEffect(() => {
     setIsCreating(true);
-    setSubmissionState(0);
+    setSubmissionState(0); // eslint-disable-line react-hooks/set-state-in-effect
 
     createTopic(topicName)
       .then((r) => redirect(r.url))
-      .catch((r) => setSubmissionState(2))
+      .catch(() => setSubmissionState(2))
       .finally(() => setIsCreating(false));
 
     return () => {
       setIsCreating(false);
     };
-  }, []);
+  }, [topicName]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const body = useMemo(() => {
     switch (submissionState) {
@@ -197,7 +198,7 @@ function TopicList() {
   const [topics, setTopics] = useState<TopicData[] | null>(null);
 
   useEffect(() => {
-    setIsLoading(true);
+    setIsLoading(true); // eslint-disable-line react-hooks/set-state-in-effect
     setIsError(false);
 
     getTopics(searchString ?? undefined)
@@ -236,7 +237,9 @@ function Topic({
   posts,
   lastPostDate,
 }: Readonly<TopicData>) {
-  const scale = Math.floor(Math.random() * (1.25 - 0.75 + 1)) + 0.75;
+  const [scale] = useState(
+    () => Math.floor(Math.random() * (1.25 - 0.75 + 1)) + 0.75,
+  );
   const offset = scale * 65;
 
   return (

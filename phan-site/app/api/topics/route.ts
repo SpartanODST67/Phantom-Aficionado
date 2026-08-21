@@ -14,13 +14,13 @@ export async function GET(req: NextRequest) {
     const tId = Number.parseInt(topicId);
     if (Number.isNaN(tId))
       return Response.json({ error: "Invalid topic id." }, { status: 400 });
-    let data = await getTopic(tId);
+    const data = await getTopic(tId);
 
     return Response.json(data);
   }
 
   const searchString = searchParams.get("searchString");
-  let data = await getTopicList(searchString);
+  const data = await getTopicList(searchString);
 
   return Response.json(data, { status: 200 });
 }

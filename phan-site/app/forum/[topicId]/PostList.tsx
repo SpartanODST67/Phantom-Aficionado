@@ -9,19 +9,19 @@ import { JSX, useEffect, useState } from "react";
 export function PostList({
   topicId,
   page,
-}: Readonly<{ topicId: string; page: string }>) {
+}: Readonly<{ topicId: number; page: string }>) {
   const [isLoading, setIsLoading] = useState(true);
   const [isError, setIsError] = useState(false);
   const [posts, setPosts] = useState<PostData[] | null>(null);
 
   useEffect(() => {
-    setIsLoading(true);
+    setIsLoading(true); //eslint-disable-line react-hooks/set-state-in-effect
 
     getPosts(topicId, page, 10)
       .then((r) => setPosts(r))
-      .catch((r) => setIsError(true))
+      .catch(() => setIsError(true))
       .finally(() => setIsLoading(false));
-  }, []);
+  }, [topicId, page]);
 
   let content: JSX.Element | JSX.Element[];
 
@@ -32,7 +32,9 @@ export function PostList({
     );
   else if (!posts || posts.length == 0)
     content = (
-      <p>It's pretty quiet in here. What if you started the conversation?</p>
+      <p>
+        It&apos;s pretty quiet in here. What if you started the conversation?
+      </p>
     );
   else
     content = posts.map((p, i) => (

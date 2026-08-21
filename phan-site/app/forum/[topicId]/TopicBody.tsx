@@ -59,7 +59,7 @@ function CreatePostModal({
   topicId,
   setIsOpen,
 }: Readonly<{
-  topicId: string;
+  topicId: number;
   setIsOpen: Dispatch<SetStateAction<boolean>>;
 }>) {
   const [page, setPage] = useState(1);
@@ -68,7 +68,7 @@ function CreatePostModal({
 
   const closeModal = useCallback(() => {
     if (!isSubmitting) setIsOpen(false);
-  }, [isSubmitting]);
+  }, [isSubmitting]); //eslint-disable-line react-hooks/exhaustive-deps
 
   const modalContent = useMemo(() => {
     switch (page) {
@@ -119,7 +119,7 @@ function CreatePostModal({
           />
         );
     }
-  }, [page, content]);
+  }, [page, content, topicId]);
 
   return (
     <div
@@ -156,7 +156,7 @@ function PostSubmission({
   postContent,
   setIsSubmitting,
 }: Readonly<{
-  topicId: string;
+  topicId: number;
   postContent: string;
   setIsSubmitting: Dispatch<SetStateAction<boolean>>;
 }>) {
@@ -164,17 +164,17 @@ function PostSubmission({
 
   useEffect(() => {
     setIsSubmitting(true);
-    setSubmissionState(0);
+    setSubmissionState(0); //eslint-disable-line react-hooks/set-state-in-effect
 
     createPost(topicId, postContent)
-      .then((r) => setSubmissionState(1))
-      .catch((r) => setSubmissionState(2))
+      .then(() => setSubmissionState(1))
+      .catch(() => setSubmissionState(2))
       .finally(() => setIsSubmitting(false));
 
     return () => {
       setIsSubmitting(false);
     };
-  }, []);
+  }, [topicId, postContent]); //eslint-disable-line react-hooks/exhaustive-deps
 
   const body = useMemo(() => {
     switch (submissionState) {

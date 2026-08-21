@@ -1,4 +1,4 @@
-export async function createPost(topicId: string, content: string) {
+export async function createPost(topicId: number, content: string) {
   const body = {
     topicId,
     content,
