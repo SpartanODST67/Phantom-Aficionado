@@ -7,7 +7,7 @@ import { ChangeEvent, SubmitEvent, useCallback, useState } from "react";
 export function SearchBar() {
   const router = useRouter();
   const params = useSearchParams();
-  const search = params.get("search") ?? undefined;
+  const search = params.get("search") ?? "";
   const [value, setValue] = useState(search);
 
   const onChange = (e: ChangeEvent<HTMLInputElement, HTMLInputElement>) =>
@@ -16,6 +16,7 @@ export function SearchBar() {
   const onSubmit = useCallback(
     (e: SubmitEvent<HTMLFormElement>) => {
       e.preventDefault();
+      e.stopPropagation();
       if (!value) {
         router.replace("/forum");
         return;
@@ -28,15 +29,25 @@ export function SearchBar() {
   );
 
   return (
-    <P5Border className="w-full p-1">
-      <form onSubmit={onSubmit}>
-        <input
-          className="bg-p5-black px-2 w-full"
-          placeholder="Search for a topic..."
-          value={value}
-          onChange={onChange}
-        />
-      </form>
-    </P5Border>
+    <div className="flex flex-col w-full justify-start">
+      {search && (
+        <button
+          onClick={() => router.replace("/forum")}
+          className="bg-none w-fit text-cyan-400 underline"
+        >
+          Clear search
+        </button>
+      )}
+      <P5Border className="w-full p-1">
+        <form onSubmit={onSubmit}>
+          <input
+            className="bg-p5-black px-2 w-full"
+            placeholder="Search for a topic..."
+            value={value}
+            onChange={onChange}
+          />
+        </form>
+      </P5Border>
+    </div>
   );
 }
