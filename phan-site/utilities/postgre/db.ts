@@ -81,7 +81,7 @@ export async function getPosts(
   limit = 10,
 ): Promise<Post[]> {
   const res = await dbPool.query<Posts>(
-    "SELECT * FROM posts WHERE topic_id = $1 ORDER BY create_time LIMIT $2 OFFSET $3",
+    "SELECT * FROM posts WHERE topic_id = $1 ORDER BY create_time ASC LIMIT $2 OFFSET $3",
     [topicId, limit, offset],
   );
 
