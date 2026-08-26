@@ -20,5 +20,7 @@ export default async function Page({
   if (!topicData) return <div>Missing topic...</div>;
 
   const { page } = await searchParams;
-  return <TopicBody {...topicData} page={page} />;
+  let pageNum: number | undefined = Number.parseInt(page ?? "");
+  if (Number.isNaN(pageNum)) pageNum = undefined;
+  return <TopicBody {...topicData} page={pageNum} />;
 }

@@ -1,11 +1,11 @@
 export async function getPosts(
   topicId: number,
-  page: string,
+  page: number,
   postsPerPage = 10,
 ) {
   const searchParams = new URLSearchParams();
   searchParams.set("topicId", topicId.toString());
-  searchParams.set("page", page);
+  searchParams.set("page", page.toString());
   searchParams.set("postsPerPage", postsPerPage.toString());
 
   const response = await fetch(`/api/topics/post?${searchParams.toString()}`);

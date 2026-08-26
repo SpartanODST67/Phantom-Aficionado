@@ -9,6 +9,7 @@ import { createPost } from "@/utilities/apiRequests/createPost";
 import { Topic } from "@/utilities/types";
 import { Check, X } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Dispatch,
   SetStateAction,
@@ -19,11 +20,11 @@ import {
 } from "react";
 
 interface Params extends Topic {
-  page?: string;
+  page?: number;
 }
 
 export default function TopicBody({
-  page = "1",
+  page = 1,
   ...topicData
 }: Readonly<Params>) {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -43,8 +44,11 @@ export default function TopicBody({
           Create Post
         </Button>
       </div>
-      <PostList page={page ?? "1"} topicId={topicData.topicId} />
-      <PageNav curPage={Number.parseInt(page)} totalPages={10} />
+      <TopicPosts
+        page={page}
+        topicId={topicData.topicId}
+        postCount={topicData.posts}
+      />
       {isModalOpen && (
         <CreatePostModal
           topicId={topicData.topicId}
@@ -214,20 +218,68 @@ function PostSubmission({
   );
 }
 
+function TopicPosts({
+  page,
+  postsPerPage = 10,
+  topicId,
+  postCount,
+}: Readonly<{
+  page: number;
+  postsPerPage?: number;
+  topicId: number;
+  postCount: number;
+}>) {
+  const pages = Math.ceil(postCount / postsPerPage);
+
+  return (
+    <>
+      <PostList page={page} topicId={topicId} />
+      <PageNav curPage={page} totalPages={pages} topicId={topicId} />
+    </>
+  );
+}
+
 interface PageNavProps {
   curPage: number;
   totalPages: number;
+  topicId: number;
 }
 
-function PageNav({ curPage, totalPages }: Readonly<PageNavProps>) {
+function PageNav({ curPage, totalPages, topicId }: Readonly<PageNavProps>) {
+  const router = useRouter();
+
   return (
     <div className="flex flex-row font-bangers w-[25%] px-4 justify-between">
-      {curPage > 1 ? <button>{"<-"}</button> : <span />}
+      {curPage > 1 ? (
+        <button
+          onClick={() => {
+            router.replace(
+              `/forum/${topicId}?page=${Math.max(1, curPage - 1)}`,
+            );
+          }}
+        >
+          {"<-"}
+        </button>
+      ) : (
+        <span />
+      )}
       <p>
         <span className="text-cyan-400">{curPage}</span>/
         <span>{totalPages}</span>
       </p>
-      {curPage < totalPages ? <button>{" ->"}</button> : <span />}
+      {curPage < totalPages ? (
+        <button
+          onClick={() => {
+            router.replace(
+              `/forum/${topicId}?page=${Math.min(totalPages, curPage + 1)}`,
+            );
+          }}
+        >
+          {" ->"}
+        </button>
+      ) : (
+        <span />
+      )}
     </div>
   );
 }

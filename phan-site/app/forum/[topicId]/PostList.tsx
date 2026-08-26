@@ -9,7 +9,7 @@ import { JSX, useEffect, useState } from "react";
 export function PostList({
   topicId,
   page,
-}: Readonly<{ topicId: number; page: string }>) {
+}: Readonly<{ topicId: number; page: number }>) {
   const [isLoading, setIsLoading] = useState(true);
   const [isError, setIsError] = useState(false);
   const [posts, setPosts] = useState<PostData[] | null>(null);
