@@ -1,9 +1,13 @@
 import { Topic } from "../types";
 
-export async function getTopics(searchString?: string): Promise<Topic[]> {
+export async function getTopics(
+  searchString?: string,
+  limit = 10,
+): Promise<Topic[]> {
   const searchParams = new URLSearchParams();
 
   if (searchString) searchParams.set("searchString", searchString);
+  searchParams.set("limit", limit.toString());
   const response = await fetch(`/api/topics?${searchParams.toString()}`);
 
   if (!response.ok) {

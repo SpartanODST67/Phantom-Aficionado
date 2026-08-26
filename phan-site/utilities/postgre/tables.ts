@@ -5,6 +5,11 @@ export interface Topics {
   create_time: Date;
 }
 
+export interface TopicsWithPostGroup extends Topics {
+  posts: number;
+  last_post?: Date;
+}
+
 export interface Posts {
   id: number;
   content: string;

@@ -6,6 +6,7 @@ import {
   SurveyQuestionHighlights,
   SurveyQuestions,
   Topics,
+  TopicsWithPostGroup,
   Users,
 } from "./tables";
 
@@ -17,25 +18,26 @@ export const dbPool = new Pool({
 
 export async function getTopicList(
   searchString: string | null,
+  limit = 10,
 ): Promise<Topic[]> {
-  console.log(searchString);
+  let query =
+    'SELECT t.id, t.title, t.create_time, t.creator_id, COUNT(p.id) as "posts", MAX(p.create_time) as "last_post" FROM topics t LEFT JOIN posts p ON t.id = p.topic_id';
+  if (searchString) query += " WHERE t.title ILIKE '%' || $1 || '%'";
+  query += ` GROUP BY t.id ORDER BY posts DESC, last_post DESC, t.create_time DESC LIMIT ${searchString ? "$2" : "$1"}`;
 
-  let query = "SELECT * FROM topics";
-  if (searchString) query += " WHERE title ILIKE '%' || $1 || '%'";
-  query += " ORDER BY create_time LIMIT 10";
-
-  const res = await dbPool.query<Topics>(
+  const res = await dbPool.query<TopicsWithPostGroup>(
     query,
-    searchString ? [searchString] : undefined,
+    searchString ? [searchString, limit] : [limit],
   );
 
   return topicDataToTopic(res.rows);
 }
 
 export async function getTopic(topicId: number): Promise<Topic | null> {
-  const res = await dbPool.query("SELECT * FROM topics WHERE id = $1 LIMIT 1", [
-    topicId,
-  ]);
+  const res = await dbPool.query<TopicsWithPostGroup>(
+    'SELECT t.id, t.title, t.create_time, t.creator_id, COUNT(p.id) as "posts", MAX(p.create_time) as "last_post" FROM topics t LEFT JOIN posts p ON t.id = p.topic_id WHERE t.id = $1 GROUP BY t.id LIMIT 1',
+    [topicId],
+  );
   if (res.rows.length === 0) return null;
 
   const [foundTopic] = res.rows;
@@ -43,7 +45,9 @@ export async function getTopic(topicId: number): Promise<Topic | null> {
   return topic;
 }
 
-async function topicDataToTopic(topicData: Topics[]): Promise<Topic[]> {
+async function topicDataToTopic(
+  topicData: TopicsWithPostGroup[],
+): Promise<Topic[]> {
   const creatorMap = await getDataCreators("creator_id", topicData);
 
   const res = topicData.map((td) => ({
@@ -52,8 +56,8 @@ async function topicDataToTopic(topicData: Topics[]): Promise<Topic[]> {
     creator: td.creator_id
       ? (creatorMap.get(td.id)?.username ?? "anonymous")
       : "anonymous",
-    posts: 0,
-    lastPostDate: new Date(td.create_time).toLocaleDateString(),
+    posts: td.posts,
+    lastPostDate: td.last_post?.toLocaleDateString() ?? "None",
   }));
 
   return res;

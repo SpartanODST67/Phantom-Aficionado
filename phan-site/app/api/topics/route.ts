@@ -20,7 +20,12 @@ export async function GET(req: NextRequest) {
   }
 
   const searchString = searchParams.get("searchString");
-  const data = await getTopicList(searchString);
+  const limit = Number.parseInt(searchParams.get("limit") ?? "10");
+  if (Number.isNaN(limit))
+    return Response.json({ error: "Invalid limit number." }, { status: 400 });
+  if (limit == 0) return [];
+
+  const data = await getTopicList(searchString, limit);
 
   return Response.json(data, { status: 200 });
 }
