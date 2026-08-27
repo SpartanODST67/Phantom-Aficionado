@@ -12,6 +12,18 @@ import {
 import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(request: NextRequest) {
+  const envVariables = getCognitoEnvironmentVariables();
+  if (!envVariables) {
+    return removeStateCookie(
+      NextResponse.json(
+        { error: "Cognito environment variables missing." },
+        {
+          status: 500,
+        },
+      ),
+    );
+  }
+
   const code = request.nextUrl.searchParams.get("code");
   const state = request.nextUrl.searchParams.get("state");
   const savedState = request.cookies.get(CONGITO_OAUTH_STATE_KEY)?.value;
@@ -25,74 +37,72 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  const envVariables = getCognitoEnvironmentVariables();
-  if (!envVariables) {
-    return removeStateCookie(
-      new NextResponse("Cognito environment variables missing.", {
-        status: 500,
-      }),
-    );
-  }
-
   const { domain, clientId, clientSecret, appUrl } = envVariables;
 
-  const tokenResponse = await fetch(`${domain}/oauth2/token`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/x-www-form-urlencoded",
-      Authorization: `Basic ${Buffer.from(`${clientId}:${clientSecret}`).toString("base64")}`,
-    },
-    body: new URLSearchParams({
-      grant_type: "authorization_code",
-      client_id: clientId,
-      code,
-      redirect_uri: `${appUrl}/api/auth/callback`,
-    }),
-    cache: "no-store",
-  });
-
-  if (!tokenResponse.ok) {
-    console.error("Token request failed.");
-    return removeStateCookie(
-      NextResponse.redirect(
-        new URL(`/profile?authError=${AuthError.BadResponse}`, request.url),
-      ),
-    );
-  }
-
-  const tokens = (await tokenResponse.json()) as { id_token?: string };
-
-  if (!tokens?.id_token) {
-    console.error("No token provided.");
-    return removeStateCookie(
-      NextResponse.redirect(
-        new URL(`/profile?authError=${AuthError.MissingToken}`, request.url),
-      ),
-    );
-  }
-
-  const { id_token: idToken } = tokens;
   try {
-    const { "cognito:username": username, sub } =
-      await cognitoVerifier.verify(idToken);
-    if ((await getUserByCognitoSub(sub)) == null) {
-      await createUserWithCognito(username, sub);
+    const tokenResponse = await fetch(`${domain}/oauth2/token`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
+        Authorization: `Basic ${Buffer.from(`${clientId}:${clientSecret}`).toString("base64")}`,
+      },
+      body: new URLSearchParams({
+        grant_type: "authorization_code",
+        client_id: clientId,
+        code,
+        redirect_uri: `${appUrl}/api/auth/callback`,
+      }),
+      cache: "no-store",
+    });
+
+    if (!tokenResponse.ok) {
+      console.error("Token request failed.");
+      return removeStateCookie(
+        NextResponse.redirect(
+          new URL(`/profile?authError=${AuthError.BadResponse}`, request.url),
+        ),
+      );
     }
+
+    const tokens = (await tokenResponse.json()) as { id_token?: string };
+
+    if (!tokens?.id_token) {
+      console.error("No token provided.");
+      return removeStateCookie(
+        NextResponse.redirect(
+          new URL(`/profile?authError=${AuthError.MissingToken}`, request.url),
+        ),
+      );
+    }
+
+    const { id_token: idToken } = tokens;
+    try {
+      const { "cognito:username": username, sub } =
+        await cognitoVerifier.verify(idToken);
+      if ((await getUserByCognitoSub(sub)) == null) {
+        await createUserWithCognito(username, sub);
+      }
+    } catch (e) {
+      console.error("Cognito error: ", e);
+      return NextResponse.redirect(
+        new URL(`/profile?authError=${AuthError.BadToken}`, request.url),
+      );
+    }
+
+    const response = NextResponse.redirect(new URL("/profile", request.url));
+    response.cookies.set(COGNITO_ID_TOKEN_KEY, tokens.id_token, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+    });
+    return removeStateCookie(response);
   } catch (e) {
-    console.error(e);
-    return NextResponse.redirect(
-      new URL(`/profile?authError=${AuthError.BadToken}`, request.url),
+    console.error("Callback route failed: ", e);
+    return removeStateCookie(
+      NextResponse.json({ error: "Failed callback route." }, { status: 502 }),
     );
   }
-
-  const response = NextResponse.redirect(new URL("/profile", request.url));
-  response.cookies.set(COGNITO_ID_TOKEN_KEY, tokens.id_token, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-  });
-  return removeStateCookie(response);
 }
 
 function removeStateCookie(resp: NextResponse) {

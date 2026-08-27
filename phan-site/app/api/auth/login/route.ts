@@ -8,13 +8,19 @@ import {
 export async function GET(request: NextRequest) {
   const envVariables = getCognitoEnvironmentVariables();
   if (!envVariables) {
-    return new NextResponse("Cognito environment variables are missing.", {
-      status: 500,
-    });
+    return NextResponse.json(
+      { error: "Cognito environment variables are missing." },
+      {
+        status: 500,
+      },
+    );
   }
   const { domain, clientId, appUrl } = envVariables;
 
   const loginMode = request.nextUrl.searchParams.get("mode") ?? "login";
+  if (loginMode != "login" || "signup") {
+    return NextResponse.json({ error: "Invalid login mode." }, { status: 400 });
+  }
   const loginPath = loginMode == "login" ? "/login" : "/signup";
   const loginUrl = new URL(loginPath, domain);
   const state = randomBytes(32).toString("base64");

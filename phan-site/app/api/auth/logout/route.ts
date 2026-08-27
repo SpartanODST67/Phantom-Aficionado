@@ -8,9 +8,12 @@ import { NextResponse } from "next/server";
 export async function GET() {
   const envVariables = getCognitoEnvironmentVariables();
   if (!envVariables) {
-    return new NextResponse("Cognito environment variables are missing.", {
-      status: 500,
-    });
+    return NextResponse.json(
+      { error: "Cognito environment variables are missing." },
+      {
+        status: 500,
+      },
+    );
   }
   const { domain, clientId, appUrl } = envVariables;
 
