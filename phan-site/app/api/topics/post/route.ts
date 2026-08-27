@@ -83,8 +83,13 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  const { topicId, content } = validation.data;
-  await createPost(topicId, content, posterId);
+  try {
+    const { topicId, content } = validation.data;
+    await createPost(topicId, content, posterId);
+  } catch (e) {
+    console.error("Failed to create post: ", e);
+    return Response.json({ error: "Failed to create post" }, { status: 500 });
+  }
 
   return Response.json("Success", { status: 200 });
 }
