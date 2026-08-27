@@ -5,21 +5,21 @@ import {
   getTopicList,
   getUserByCognitoSub,
 } from "@/utilities/postgre/db";
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
 import z from "zod";
 
 export async function GET(req: NextRequest) {
-  const { searchParams } = new URL(req.url);
+  const { searchParams } = req.nextUrl;
   const topicId = searchParams.get("topicId");
   if (topicId) {
     const tId = Number.parseInt(topicId);
     if (Number.isNaN(tId)) {
       console.error("Invalid topic id.");
-      return NextResponse.json({ error: "Invalid topic id." }, { status: 400 });
+      return Response.json({ error: "Invalid topic id." }, { status: 400 });
     }
     try {
       const data = await getTopic(tId);
-      return NextResponse.json(data);
+      return Response.json(data);
     } catch (e) {
       console.error("Failed to get topic data.", e);
       return;
@@ -29,15 +29,12 @@ export async function GET(req: NextRequest) {
   const searchString = searchParams.get("searchString");
   const limit = Number.parseInt(searchParams.get("limit") ?? "10");
   if (Number.isNaN(limit))
-    return NextResponse.json(
-      { error: "Invalid limit number." },
-      { status: 400 },
-    );
+    return Response.json({ error: "Invalid limit number." }, { status: 400 });
   if (limit == 0) return [];
 
   try {
     const data = await getTopicList(searchString, limit);
-    return NextResponse.json(data, { status: 200 });
+    return Response.json(data, { status: 200 });
   } catch (e) {
     console.error("Failed to fetch topic list.");
     return Response.json(

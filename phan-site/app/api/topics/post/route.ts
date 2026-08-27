@@ -4,11 +4,11 @@ import {
   getPosts,
   getUserByCognitoSub,
 } from "@/utilities/postgre/db";
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
 import z from "zod";
 
 export async function GET(req: NextRequest) {
-  const { searchParams } = new URL(req.url);
+  const { searchParams } = req.nextUrl;
   const topicId = searchParams.get("topicId");
   if (!topicId) {
     console.error("No topic id provided.");
@@ -61,7 +61,7 @@ export async function POST(req: NextRequest) {
   const validation = RequestJsonSchema.safeParse(await req.json());
   if (validation.error) {
     console.error("Post submission validation error ", validation.error);
-    return NextResponse.json(
+    return Response.json(
       { error: "Invalid post request params." },
       { status: 400 },
     );
@@ -76,7 +76,7 @@ export async function POST(req: NextRequest) {
       posterId = id;
     } catch (e) {
       console.error("Cognito error: ", e);
-      return NextResponse.json(
+      return Response.json(
         { error: "Failed to retrieve user." },
         { status: 500 },
       );
@@ -86,5 +86,5 @@ export async function POST(req: NextRequest) {
   const { topicId, content } = validation.data;
   await createPost(topicId, content, posterId);
 
-  return NextResponse.json("Success", { status: 200 });
+  return Response.json("Success", { status: 200 });
 }
