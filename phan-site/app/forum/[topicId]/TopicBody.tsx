@@ -20,13 +20,17 @@ import {
 } from "react";
 
 interface Params extends Topic {
+  postsPerPage?: number;
   page?: number;
 }
 
 export default function TopicBody({
+  postsPerPage = 10,
   page = 1,
   ...topicData
 }: Readonly<Params>) {
+  const pages = Math.ceil(topicData.posts / postsPerPage);
+  const curPage = Math.max(Math.min(page, pages), 1);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   return (
@@ -44,11 +48,7 @@ export default function TopicBody({
           Create Post
         </Button>
       </div>
-      <TopicPosts
-        page={page}
-        topicId={topicData.topicId}
-        postCount={topicData.posts}
-      />
+      <TopicPosts pages={pages} page={curPage} topicId={topicData.topicId} />
       {isModalOpen && (
         <CreatePostModal
           topicId={topicData.topicId}
@@ -164,6 +164,7 @@ function PostSubmission({
   postContent: string;
   setIsSubmitting: Dispatch<SetStateAction<boolean>>;
 }>) {
+  const router = useRouter();
   const [submissionState, setSubmissionState] = useState(0);
 
   useEffect(() => {
@@ -171,8 +172,14 @@ function PostSubmission({
     setSubmissionState(0); //eslint-disable-line react-hooks/set-state-in-effect
 
     createPost(topicId, postContent)
-      .then(() => setSubmissionState(1))
-      .catch(() => setSubmissionState(2))
+      .then((r) => {
+        if (r?.url) router.replace(r.url);
+        setSubmissionState(1);
+      })
+      .catch((r) => {
+        console.error("Failed to create post: ", r);
+        setSubmissionState(2);
+      })
       .finally(() => setIsSubmitting(false));
 
     return () => {
@@ -220,17 +227,13 @@ function PostSubmission({
 
 function TopicPosts({
   page,
-  postsPerPage = 10,
+  pages,
   topicId,
-  postCount,
 }: Readonly<{
   page: number;
-  postsPerPage?: number;
+  pages: number;
   topicId: number;
-  postCount: number;
 }>) {
-  const pages = Math.ceil(postCount / postsPerPage);
-
   return (
     <>
       <PostList page={page} topicId={topicId} />

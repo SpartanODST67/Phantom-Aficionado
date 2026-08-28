@@ -9,12 +9,11 @@ export async function createTopic(topicTitle: string) {
     redirect: "follow",
   });
 
-  if (!response.ok) {
+  if (!response.ok && !response.redirected) {
     throw new Error("Failed to create topic");
   }
 
   return {
     url: response.url,
-    json: response.json(),
   };
 }

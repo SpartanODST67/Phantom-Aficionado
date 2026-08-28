@@ -49,7 +49,7 @@ const RequestJsonSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
-  const validation = RequestJsonSchema.safeParse(req);
+  const validation = RequestJsonSchema.safeParse(await req.json());
   if (validation.error) {
     console.error("Invalid post request: ", validation.error);
     return Response.json({ error: "Invalid body params." }, { status: 500 });

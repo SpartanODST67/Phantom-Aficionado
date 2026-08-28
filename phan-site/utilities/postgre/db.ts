@@ -244,3 +244,18 @@ export async function getDataCreators<
       .map((d) => [d.id, creatorMap.get(d[creatorKey]!)]),
   );
 }
+
+export async function getTopicPageNumber(
+  topicId: number,
+  postsPerPage = 10,
+): Promise<number> {
+  if (postsPerPage <= 0)
+    throw new Error("Cannot have 0 or less posts per page");
+
+  const { rows } = await dbPool.query<{ page_count: number }>(
+    'SELECT CEIL(COUNT(*)::numeric / $1) as "page_count" FROM posts GROUP BY posts.topic_id HAVING posts.topic_id = $2',
+    [postsPerPage, topicId],
+  );
+
+  return rows[0]?.page_count ?? 0;
+}

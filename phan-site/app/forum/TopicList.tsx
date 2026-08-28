@@ -2,7 +2,7 @@
 
 import { P5Border } from "@/components/p5Border";
 import { Topic as TopicData } from "@/utilities/types";
-import { redirect, useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   Dispatch,
   SetStateAction,
@@ -134,6 +134,7 @@ function TopicCreation({
   topicName: string;
   setIsCreating: Dispatch<SetStateAction<boolean>>;
 }>) {
+  const router = useRouter();
   const [submissionState, setSubmissionState] = useState(0);
 
   // Topic gets submitted twice here.
@@ -143,8 +144,14 @@ function TopicCreation({
     setSubmissionState(0); // eslint-disable-line react-hooks/set-state-in-effect
 
     createTopic(topicName)
-      .then((r) => redirect(r.url))
-      .catch(() => setSubmissionState(2))
+      .then((r) => {
+        setSubmissionState(1);
+        router.push(r.url);
+      })
+      .catch((r) => {
+        console.error("Failed to create topic: ", r);
+        setSubmissionState(2);
+      })
       .finally(() => setIsCreating(false));
 
     return () => {

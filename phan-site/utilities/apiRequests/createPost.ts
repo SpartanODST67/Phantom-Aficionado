@@ -9,11 +9,12 @@ export async function createPost(topicId: number, content: string) {
     body: JSON.stringify(body),
   });
 
-  if (!response.ok) {
+  if (!response.ok && !response.redirected) {
     throw new Error("Failed to create post");
   }
 
-  const json = await response.json();
-
-  return json;
+  if (response.redirected)
+    return {
+      url: response.url,
+    };
 }

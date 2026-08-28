@@ -2,6 +2,7 @@ import { COGNITO_ID_TOKEN_KEY, cognitoVerifier } from "@/utilities/cognito";
 import {
   createPost,
   getPosts,
+  getTopicPageNumber,
   getUserByCognitoSub,
 } from "@/utilities/postgre/db";
 import { NextRequest } from "next/server";
@@ -55,6 +56,7 @@ export async function GET(req: NextRequest) {
 const RequestJsonSchema = z.object({
   topicId: z.number(),
   content: z.string(),
+  postsPerPage: z.number().optional(),
 });
 
 export async function POST(req: NextRequest) {
@@ -91,5 +93,21 @@ export async function POST(req: NextRequest) {
     return Response.json({ error: "Failed to create post" }, { status: 500 });
   }
 
-  return Response.json("Success", { status: 200 });
+  try {
+    const { topicId } = validation.data;
+    let { postsPerPage } = validation.data;
+    if (!postsPerPage || Number.isNaN(postsPerPage)) postsPerPage = 10;
+
+    const page = await getTopicPageNumber(topicId, postsPerPage);
+
+    return Response.redirect(
+      new URL(`/forum/${topicId}?page=${page}`, req.nextUrl).toString(),
+    );
+  } catch (e) {
+    console.error("Failed to find the page of post: ", e);
+    return Response.json(
+      { warnings: "Failed to find page where post lives." },
+      { status: 200 },
+    );
+  }
 }
