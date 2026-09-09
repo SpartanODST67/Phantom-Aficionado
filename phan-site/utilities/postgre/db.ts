@@ -9,6 +9,7 @@ import {
   TopicsWithPostGroup,
   Users,
 } from "./tables";
+import { clamp } from "../math";
 
 export const dbPool = new Pool({
   ssl: {
@@ -251,6 +252,8 @@ export async function getTopicPageNumber(
 ): Promise<number> {
   if (postsPerPage <= 0)
     throw new Error("Cannot have 0 or less posts per page");
+
+  postsPerPage = clamp(1, postsPerPage, 100);
 
   const { rows } = await dbPool.query<{ page_count: number }>(
     'SELECT CEIL(COUNT(*)::numeric / $1) as "page_count" FROM posts GROUP BY posts.topic_id HAVING posts.topic_id = $2',

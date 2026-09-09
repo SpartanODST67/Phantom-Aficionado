@@ -8,7 +8,7 @@ export default async function Page({
   searchParams,
 }: {
   params: Promise<{ topicId: string }>;
-  searchParams: Promise<{ page?: string }>;
+  searchParams: Promise<{ page?: string; postsPerPage?: string }>;
 }) {
   const { topicId } = await params;
   const tId = Number.parseInt(topicId);
@@ -19,8 +19,10 @@ export default async function Page({
 
   if (!topicData) return <div>Missing topic...</div>;
 
-  const { page } = await searchParams;
+  const { page, postsPerPage } = await searchParams;
   let pageNum: number | undefined = Number.parseInt(page ?? "");
+  let postCount: number | undefined = Number.parseInt(postsPerPage ?? "");
   if (Number.isNaN(pageNum)) pageNum = undefined;
-  return <TopicBody {...topicData} page={pageNum} />;
+  if (Number.isNaN(postCount)) postCount = undefined;
+  return <TopicBody {...topicData} page={pageNum} postsPerPage={postCount} />;
 }

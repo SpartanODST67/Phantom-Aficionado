@@ -6,6 +6,7 @@ import { LoadingSpinner } from "@/components/loadingSpinner";
 import { P5Border } from "@/components/p5Border";
 import { RulesLink } from "@/components/rulesText";
 import { createPost } from "@/utilities/apiRequests/createPost";
+import { clamp } from "@/utilities/math";
 import { Topic } from "@/utilities/types";
 import { Check, X } from "lucide-react";
 import Link from "next/link";
@@ -29,6 +30,7 @@ export default function TopicBody({
   page = 1,
   ...topicData
 }: Readonly<Params>) {
+  postsPerPage = clamp(1, postsPerPage, 100);
   const pages = Math.ceil(topicData.posts / postsPerPage);
   const curPage = Math.max(Math.min(page, pages), 1);
   const [isModalOpen, setIsModalOpen] = useState(false);
