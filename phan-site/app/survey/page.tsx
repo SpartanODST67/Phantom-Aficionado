@@ -10,6 +10,7 @@ import { BackgroundAlternative } from "@/components/p5Background";
 import Button from "@/components/button";
 import { answerSurvey } from "@/utilities/apiRequests/answerSurvey";
 import { getSurveyComments } from "@/utilities/apiRequests/getSurveyComments";
+import { useQuery } from "@tanstack/react-query";
 
 export default function SurveyView() {
   return (
@@ -27,27 +28,21 @@ export default function SurveyView() {
 }
 
 function QuestionBox() {
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [isError, setIsError] = useState<boolean>(false);
-  const [questionData, setQuestionData] = useState<SurveyQuestion | null>(null);
+  const questionQuery = useQuery({
+    queryKey: ["survey-question"],
+    queryFn: getQuestionData,
+    staleTime: 24 * 60 * 60 * 1000,
+  });
 
-  useEffect(() => {
-    setIsLoading(true); //eslint-disable-line react-hooks/set-state-in-effect
-    setIsError(false);
-    setQuestionData(null);
-    getQuestionData()
-      .then((r) => setQuestionData(r))
-      .catch(() => setIsError(true))
-      .finally(() => setIsLoading(false));
-  }, []);
+  if (questionQuery.status === "pending") return <h1>Loading...</h1>;
 
-  if (isLoading) return <h1>Loading...</h1>;
-
-  if (isError) {
+  if (questionQuery.status === "error") {
     return (
       <h1>Failed to fetch survey questionnaire. Please try again later.</h1>
     );
   }
+
+  const questionData = questionQuery.data;
 
   if (questionData) {
     const yesPercent =
@@ -136,16 +131,13 @@ function PercentageBar({ percentage }: Readonly<{ percentage: number }>) {
 }
 
 function SampleResponse({ questionId }: { questionId: number }) {
-  const [messages, setMessages] = useState<
-    { poster: string; comment: string }[] | null
-  >(null);
   const [curMsg, setCurMsg] = useState<string | null>(null);
 
-  useEffect(() => {
-    getSurveyComments(questionId)
-      .then((val) => setMessages(val))
-      .catch(() => console.error("Failed to fetch messages."));
-  }, [questionId]);
+  const { data: messages } = useQuery({
+    queryKey: ["survey-comments", questionId],
+    queryFn: () => getSurveyComments(questionId),
+    staleTime: 60 * 1000,
+  });
 
   useEffect(() => {
     if (!messages) return;
