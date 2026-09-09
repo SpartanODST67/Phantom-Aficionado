@@ -17,6 +17,7 @@ import { Check, X } from "lucide-react";
 import { LoadingSpinner } from "@/components/loadingSpinner";
 import { RulesLink } from "@/components/rulesText";
 import { createTopic } from "@/utilities/apiRequests/createTopic";
+import { UseMutateFunction, useMutation } from "@tanstack/react-query";
 
 export function Topics() {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -44,58 +45,58 @@ function CreateTopicModal({
 }>) {
   const [page, setPage] = useState(1);
   const [title, setTitle] = useState("");
-  const [isCreating, setIsCreating] = useState(false);
+
+  const router = useRouter();
+  const creationMutation = useMutation({
+    mutationFn: (topicName: string) => createTopic(topicName),
+  });
 
   const closeModal = useCallback(() => {
-    if (!isCreating) setIsOpen(false);
-  }, [isCreating]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (creationMutation.status !== "pending") setIsOpen(false);
+  }, [creationMutation.status]);
 
   const modalContent = useMemo(() => {
     switch (page) {
       default:
       case 1:
         return (
-          <>
-            <input
-              className="text-white bg-p5-black border-2 border-white w-75 p-2"
-              placeholder="What do you want to talk about?"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-            />
-            <p>
-              Make sure your topic does not violate any of our <RulesLink />.
-            </p>
-            <Button
-              onClick={() => {
-                if (title) setPage((prev) => prev + 1);
-              }}
-            >
-              Create
-            </Button>
-          </>
+          <CreateTopicName
+            title={title}
+            setTitle={setTitle}
+            setPage={setPage}
+          />
         );
       case 2:
         return (
-          <>
-            <p className="text-white bg-p5-black border-2 border-white p-2">
-              {title}
-            </p>
-            <p>
-              Make sure your topic does not violate any of our <RulesLink />.
-            </p>
-            <p>Is that right?</p>
-            <div className="flex flex-row w-full justify-center gap-4">
-              <Button onClick={() => setPage((prev) => prev - 1)}>No</Button>
-              <Button onClick={() => setPage((prev) => prev + 1)}>Yes</Button>
-            </div>
-          </>
+          <TopicNameConfirmation
+            title={title}
+            setPage={setPage}
+            createFn={creationMutation.mutate}
+          />
         );
       case 3:
-        return (
-          <TopicCreation topicName={title} setIsCreating={setIsCreating} />
-        );
+        switch (creationMutation.status) {
+          case "error":
+            return <TopicCreationFailure />;
+          case "idle":
+            return <div>ERROR: Topic creation mutation idle!</div>;
+          case "pending":
+            return <TopicCreationLoading />;
+          case "success":
+            return <TopicCreationSuccess />;
+        }
     }
-  }, [page, title]);
+  }, [page, title, creationMutation.status]);
+
+  useEffect(() => {
+    if (creationMutation.status === "success") {
+      router.push(creationMutation.data.url);
+    }
+
+    if (creationMutation.status === "error") {
+      console.error("Failed to create topic: ", creationMutation.error);
+    }
+  }, [creationMutation.status, creationMutation.data, creationMutation.error]);
 
   return (
     <div
@@ -111,7 +112,7 @@ function CreateTopicModal({
             <h3 className="font-header percentage-gradient text-stroke-black text-xl">
               Create Topic
             </h3>
-            {!isCreating && (
+            {creationMutation.status !== "pending" && (
               <button
                 className="font-bangers text-xl"
                 onClick={() => closeModal()}
@@ -127,73 +128,104 @@ function CreateTopicModal({
   );
 }
 
-function TopicCreation({
-  topicName,
-  setIsCreating,
-}: Readonly<{
-  topicName: string;
-  setIsCreating: Dispatch<SetStateAction<boolean>>;
-}>) {
-  const router = useRouter();
-  const [submissionState, setSubmissionState] = useState(0);
-
-  // Topic gets submitted twice here.
-  //Strict mode, duh.
-  useEffect(() => {
-    setIsCreating(true);
-    setSubmissionState(0); // eslint-disable-line react-hooks/set-state-in-effect
-
-    createTopic(topicName)
-      .then((r) => {
-        setSubmissionState(1);
-        router.push(r.url);
-      })
-      .catch((r) => {
-        console.error("Failed to create topic: ", r);
-        setSubmissionState(2);
-      })
-      .finally(() => setIsCreating(false));
-
-    return () => {
-      setIsCreating(false);
-    };
-  }, [topicName]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const body = useMemo(() => {
-    switch (submissionState) {
-      default:
-      case 0:
-        return (
-          <>
-            <LoadingSpinner />
-            <p className="text-center">Creating Topic...</p>
-            <p className="text-center">
-              Please do not leave the page at this time.
-            </p>
-          </>
-        );
-      case 1:
-        return (
-          <>
-            <Check className="text-p5-red" />
-            <p className="text-center">Topic created!</p>
-          </>
-        );
-      case 2:
-        return (
-          <>
-            <X className="text-p5-red" />
-            <p className="text-center">Failed to create topic.</p>
-            <p className="text-center">Please try again later.</p>
-          </>
-        );
-    }
-  }, [submissionState]);
-
+function CreateTopicName({
+  title,
+  setTitle,
+  setPage,
+}: {
+  title: string;
+  setTitle: Dispatch<SetStateAction<string>>;
+  setPage: Dispatch<SetStateAction<number>>;
+}) {
   return (
-    <div className="flex flex-col justify-center items-center p-4 gap-4">
-      {body}
-    </div>
+    <>
+      <input
+        className="text-white bg-p5-black border-2 border-white w-75 p-2"
+        placeholder="What do you want to talk about?"
+        value={title}
+        onChange={(e) => setTitle(e.target.value)}
+      />
+      <p>
+        Make sure your topic does not violate any of our <RulesLink />.
+      </p>
+      <Button
+        disabled={!title}
+        onClick={() => {
+          if (title) setPage((prev) => prev + 1);
+        }}
+      >
+        Create
+      </Button>
+    </>
+  );
+}
+
+function TopicNameConfirmation({
+  title,
+  setPage,
+  createFn,
+}: {
+  title: string;
+  setPage: Dispatch<SetStateAction<number>>;
+  createFn: UseMutateFunction<
+    {
+      url: string;
+    },
+    Error,
+    string,
+    unknown
+  >;
+}) {
+  return (
+    <>
+      <p className="text-white bg-p5-black border-2 border-white p-2">
+        {title}
+      </p>
+      <p>
+        Make sure your topic does not violate any of our <RulesLink />.
+      </p>
+      <p>Is that right?</p>
+      <div className="flex flex-row w-full justify-center gap-4">
+        <Button onClick={() => setPage((prev) => prev - 1)}>No</Button>
+        <Button
+          onClick={() => {
+            setPage((prev) => prev + 1);
+            createFn(title);
+          }}
+        >
+          Yes
+        </Button>
+      </div>
+    </>
+  );
+}
+
+function TopicCreationLoading() {
+  return (
+    <>
+      <LoadingSpinner />
+      <p className="text-center">Creating Topic...</p>
+      <p className="text-center">Please do not leave the page at this time.</p>
+    </>
+  );
+}
+
+function TopicCreationSuccess() {
+  return (
+    <>
+      <Check className="text-p5-red" />
+      <p className="text-center">Topic created!</p>
+    </>
+  );
+}
+
+function TopicCreationFailure() {
+  return (
+    <>
+      <X className="text-p5-red" />
+      <p className="text-center">Failed to create topic.</p>
+      <p className="text-center">Please try again later.</p>
+    </>
   );
 }
 
