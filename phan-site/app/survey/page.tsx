@@ -10,7 +10,7 @@ import { BackgroundAlternative } from "@/components/p5Background";
 import Button from "@/components/button";
 import { answerSurvey } from "@/utilities/apiRequests/answerSurvey";
 import { getSurveyComments } from "@/utilities/apiRequests/getSurveyComments";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 
 export default function SurveyView() {
   return (
@@ -164,26 +164,40 @@ function SampleResponse({ questionId }: { questionId: number }) {
 function ResponseInput({ questionId }: { questionId: number }) {
   const [comment, setComment] = useState("");
   const [response, setResponse] = useState<boolean | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isError, setIsError] = useState(false);
 
-  const submit = useCallback(() => {
-    if (!questionId || response === null) return;
-    setIsSubmitting(true);
+  const mutation = useMutation({
+    mutationFn: ({
+      questionId,
+      response,
+      comment,
+    }: {
+      questionId: number;
+      response: boolean;
+      comment: string;
+    }) => {
+      return answerSurvey(
+        questionId,
+        response,
+        comment.length == 0 ? null : comment,
+      );
+    },
+  });
 
-    answerSurvey(questionId, response, comment.length == 0 ? null : comment)
-      .then(() => window.location.reload())
-      .catch(() => setIsError(true));
-  }, [questionId, comment, response]);
+  useEffect(() => {
+    if (mutation.status === "success") {
+      window.location.reload();
+      mutation.reset();
+    }
+  }, [mutation.status]);
 
-  if (isError)
+  if (mutation.status === "error")
     return (
       <div>
         Something went wrong submitting your response. Please try again later.
       </div>
     );
 
-  if (isSubmitting) return <div>Submitting...</div>;
+  if (mutation.status === "pending") return <div>Submitting...</div>;
 
   return (
     <form
@@ -191,7 +205,9 @@ function ResponseInput({ questionId }: { questionId: number }) {
       onSubmit={(e) => {
         e.preventDefault();
         e.stopPropagation();
-        submit();
+        if (!response) return;
+
+        mutation.mutate({ questionId, response, comment });
       }}
     >
       <P5Border>
