@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { getQuestionData } from "@/utilities/apiRequests/getSurveyQuestion";
 import { SurveyQuestion } from "@/utilities/types";
 import MainContent from "@/components/mainContent";
@@ -112,13 +112,14 @@ function PercentageBar({ percentage }: Readonly<{ percentage: number }>) {
   return (
     <div className="relative flex justify-center w-[75%] h-10 -gap-2">
       <P5Border offset={25}>
-        <div className="w-65 h-6 bg-p5-black" />
-        <div
-          className="bg-p5-red h-full"
-          style={{
-            width: `${percentage}%`,
-          }}
-        />
+        <div className="flex items-start w-65 h-6 bg-p5-black">
+          <div
+            className="bg-p5-red h-full"
+            style={{
+              width: `${percentage}%`,
+            }}
+          />
+        </div>
       </P5Border>
       <p className="absolute -left-2.5 -bottom-5 font-bangers text-3xl text-stroke-black">
         YES
