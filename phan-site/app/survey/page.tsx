@@ -210,7 +210,7 @@ function ResponseInput({ questionId }: { questionId: number }) {
       onSubmit={(e) => {
         e.preventDefault();
         e.stopPropagation();
-        if (!response) return;
+        if (response === null) return;
 
         mutation.mutate({ questionId, response, comment });
       }}
@@ -242,7 +242,7 @@ function ResponseInput({ questionId }: { questionId: number }) {
           <p className="font-bangers text-2xl text-stroke-black">No</p>
         </div>
       </div>
-      <Button type="submit" className="p-2.5">
+      <Button type="submit" className="p-2.5" disabled={response === null}>
         Submit
       </Button>
     </form>

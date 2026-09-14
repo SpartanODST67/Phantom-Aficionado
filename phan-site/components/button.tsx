@@ -10,14 +10,17 @@ export default function Button({
   bordered = true,
   className,
   children,
+  disabled,
   ...props
 }: buttonProps) {
   return (
     <button
       className={cn(
-        `flex relative justify-center items-center p-2 ${gothic.className}`,
+        `flex relative justify-center items-center p-2 ${gothic.className} hover:brightness-120`,
         className,
+        disabled && "opacity-50",
       )}
+      disabled={disabled}
       {...props}
     >
       <P5ButtonBackground
