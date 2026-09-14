@@ -25,6 +25,7 @@ export default function TopicBody({
   const curPage = Math.max(Math.min(page, pages), 1);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const router = useRouter();
+  const searchParams = useSearchParams();
 
   return (
     <>
@@ -58,8 +59,19 @@ export default function TopicBody({
           contentVariable={"content"}
           additionalContentCreationData={{ topicId: topicData.topicId }}
           onCreationSuccess={(data) => {
-            if (data?.url) router.push(data.url);
-            else router.refresh();
+            if (data?.url) {
+              const destination = new URL(data.url);
+              const mergedSearchParams = new URLSearchParams(searchParams);
+
+              destination.searchParams.forEach((value, key) => {
+                mergedSearchParams.set(key, value);
+              });
+
+              const query = mergedSearchParams.toString();
+              router.push(
+                `${destination.pathname}${query ? `?${query}` : ""}${destination.hash}`,
+              );
+            } else router.refresh();
           }}
           onCreationFailure={(error) => {
             console.error("Failed to create post: ", error);
