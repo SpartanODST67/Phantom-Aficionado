@@ -10,10 +10,10 @@ export default async function Page() {
   return (
     <div className="flex flex-1 relative w-screen min-h-0 overflow-hidden">
       <MainContent className="items-center justify-center my-8 gap-4 overflow-x-hidden overflow-y-auto">
-        <div className="flex flex-row w-full justify-start">
+        <div className="flex flex-col gap-2 items-start justify-start">
           <HomeButton />
+          <ProfileContent session={session} />
         </div>
-        <ProfileContent session={session} />
       </MainContent>
       <BackgroundAlternative />
     </div>
