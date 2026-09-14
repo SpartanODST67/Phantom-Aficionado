@@ -11,7 +11,7 @@ export default function Home() {
     <div className="flex flex-1 relative w-full h-full overflow-hidden">
       <MainContent className="flex flex-col flex-1 w-full h-full mt-28 gap-8 z-1">
         <Header />
-        <div className="flex flex-row gap-8 px-2">
+        <div className="flex flex-row md:flex-col-reverse md:justify-center md:items-center gap-8 md:gap-4 px-2">
           <Nav />
           <Greeting />
         </div>
@@ -54,10 +54,10 @@ function Greeting() {
 
 function Nav() {
   return (
-    <div className="flex flex-col w-[33%] gap-4">
-      <ProfileButton className="w-[75%]" />
-      <ForumButton className="w-[75%] ml-8" />
-      <SurveyButton className="w-[75%] ml-1" />
+    <div className="flex flex-col md:flex-row w-[33%] gap-4 justify-center items-center">
+      <ProfileButton />
+      <ForumButton className="ml-8 md:ml-0" />
+      <SurveyButton className="ml-1 md:ml-0" />
     </div>
   );
 }
