@@ -3,18 +3,18 @@ import P5Trapezoid from "@/assets/P5Trapezoid.svg";
 
 export function Background() {
   return (
-    <>
-      <P5TriangleRight className="absolute -top-45 -right-30 w-[150vw] aspect-9/10 -skew-5" />
-      <P5TriangleRight className="absolute -bottom-35 -right-20 w-[150vw] aspect-9/10 rotate-190" />
-    </>
+    <div aria-hidden="true" className="absolute inset-0 pointer-events-none ">
+      <P5TriangleRight className="absolute top-[-5%] right-[-7.25%] h-[50%] w-[150%] -skew-5" />
+      <P5TriangleRight className="absolute bottom-[-5%] right-[-7.25%] h-[65%] w-[150%] rotate-190" />
+    </div>
   );
 }
 
 export function BackgroundAlternative() {
   return (
-    <>
-      <P5Trapezoid className="absolute top-0 -left-10 rotate-170 w-[150vw] aspect-2/1" />
-      <P5TriangleRight className="absolute -bottom-5 -right-20 w-[150vw] aspect-2/1 -rotate-10" />
-    </>
+    <div aria-hidden="true" className="absolute inset-0 pointer-events-none ">
+      <P5Trapezoid className="absolute top-[0%] left-[-20%] rotate-170 h-[40%] w-[150vw]" />
+      <P5TriangleRight className="absolute bottom-[-2.5%] right-[-10%] h-[40%] w-[150vw] -rotate-10" />
+    </div>
   );
 }
