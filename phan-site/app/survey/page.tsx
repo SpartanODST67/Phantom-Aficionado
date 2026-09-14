@@ -72,9 +72,9 @@ function Question({ question, highlightedWords }: Readonly<SurveyQuestion>) {
   const parts = question.split(regex);
 
   return (
-    <div className="flex flex-row text-stroke-black text-center font-header text-2xl justify-center">
+    <div className="flex flex-row text-stroke-black text-center font-header text-2xl justify-center gap-2">
       <span className="font-bangers text-6xl text-p5-maroon">Q</span>
-      <h1>
+      <h1 className="sm:flex sm:w-full sm:items-center sm:gap-1">
         {parts.map((p, i) => {
           const isHighlighted = highlightedWords.some(
             (w) => w.toLowerCase() === p.toLowerCase(),
@@ -82,7 +82,7 @@ function Question({ question, highlightedWords }: Readonly<SurveyQuestion>) {
 
           return isHighlighted ? (
             <span key={`${p}-${i}`} className="text-p5-maroon">
-              {p}
+              {`${p}${i < parts.length - 1 ? " " : ""}`}
             </span>
           ) : (
             p
@@ -111,8 +111,8 @@ function YesPercentage({ percentage }: Readonly<{ percentage: number }>) {
 function PercentageBar({ percentage }: Readonly<{ percentage: number }>) {
   return (
     <div className="relative flex justify-center w-[75%] h-10 -gap-2">
-      <P5Border offset={25}>
-        <div className="flex items-start w-65 h-6 bg-p5-black">
+      <P5Border offset={25} className="w-full">
+        <div className="flex items-start h-6 bg-p5-black">
           <div
             className="bg-p5-red h-full"
             style={{
@@ -189,6 +189,10 @@ function ResponseInput({ questionId }: { questionId: number }) {
       window.location.reload();
       mutation.reset();
     }
+
+    if (mutation.status === "error") {
+      console.error("Failed to submit suvery response: ", mutation.error);
+    }
   }, [mutation.status]);
 
   if (mutation.status === "error")
@@ -211,12 +215,13 @@ function ResponseInput({ questionId }: { questionId: number }) {
         mutation.mutate({ questionId, response, comment });
       }}
     >
-      <P5Border>
+      <P5Border className="w-[65%] md:w-[50%] h-fit">
         <textarea
-          className="text-white bg-black"
+          className="text-white w-full min-h-10 h-20 max-h-30 bg-black"
           placeholder="Enter your response here..."
           value={comment}
           onChange={(e) => setComment(e.target.value)}
+          maxLength={100}
         />
       </P5Border>
       <div className="flex flex-row justify-between px-2 gap-5">
@@ -237,7 +242,9 @@ function ResponseInput({ questionId }: { questionId: number }) {
           <p className="font-bangers text-2xl text-stroke-black">No</p>
         </div>
       </div>
-      <Button type="submit">Submit</Button>
+      <Button type="submit" className="p-2.5">
+        Submit
+      </Button>
     </form>
   );
 }
@@ -245,8 +252,8 @@ function ResponseInput({ questionId }: { questionId: number }) {
 function Nav() {
   return (
     <div className="flex flex-row w-full justify-center gap-2">
-      <HomeButton className="w-[30%]" />
-      <ForumButton className="w-[30%]" />
+      <HomeButton />
+      <ForumButton />
     </div>
   );
 }
