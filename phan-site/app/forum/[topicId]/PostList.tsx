@@ -69,7 +69,7 @@ function Post({
       <P5Border className="w-full">
         <div
           className={cn(
-            "flex flex-col w-full",
+            "flex flex-col w-full px-2 py-1",
             altColor ? "bg-p5-gray" : "bg-p5-black",
           )}
         >

@@ -101,8 +101,8 @@ function Topic({
   const offset = scale * 65;
 
   return (
-    <P5Border offset={offset}>
-      <div className="max-w-full grid grid-cols-8 gap-1 p-1 bg-p5-black">
+    <P5Border offset={offset} className="w-full">
+      <div className="grid grid-cols-8 gap-1 p-1 bg-p5-black">
         <a
           href={`/forum/${topicId}?page=1`}
           className="text-xl col-span-3 text-cyan-400 underline"
