@@ -7,7 +7,7 @@ import { createPost } from "@/utilities/apiRequests/createPost";
 import { clamp } from "@/utilities/math";
 import { Topic } from "@/utilities/types";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 
 interface Params extends Topic {
@@ -95,15 +95,16 @@ interface PageNavProps {
 
 function PageNav({ curPage, totalPages, topicId }: Readonly<PageNavProps>) {
   const router = useRouter();
+  const searchParams = useSearchParams();
 
   return (
-    <div className="flex flex-row font-bangers w-[25%] px-4 justify-between">
+    <div className="flex flex-row font-bangers w-[25%] justify-between">
       {curPage > 1 ? (
         <button
           onClick={() => {
-            router.replace(
-              `/forum/${topicId}?page=${Math.max(1, curPage - 1)}`,
-            );
+            const sp = new URLSearchParams(searchParams);
+            sp.set("page", Math.max(1, curPage - 1).toString());
+            router.replace(`/forum/${topicId}?${sp.toString()}`);
           }}
         >
           {"<-"}
@@ -118,9 +119,9 @@ function PageNav({ curPage, totalPages, topicId }: Readonly<PageNavProps>) {
       {curPage < totalPages ? (
         <button
           onClick={() => {
-            router.replace(
-              `/forum/${topicId}?page=${Math.min(totalPages, curPage + 1)}`,
-            );
+            const sp = new URLSearchParams(searchParams);
+            sp.set("page", Math.min(totalPages, curPage + 1).toString());
+            router.replace(`/forum/${topicId}?${sp.toString()}`);
           }}
         >
           {" ->"}
