@@ -1,8 +1,11 @@
-import { COGNITO_ID_TOKEN_KEY, cognitoVerifier } from "@/utilities/cognito";
+import { COGNITO_ID_TOKEN_KEY } from "@/utilities/cognito";
+import {
+  getUserByCognitoToken,
+  getUserByCognitoTokenErrorHandle,
+} from "@/utilities/getUserWithCognitoToken";
 import {
   answerSurveyQuestion,
   getLatestSurveyComments,
-  getUserByCognitoSub,
 } from "@/utilities/postgre/db";
 import { NextRequest } from "next/server";
 import { z } from "zod";
@@ -25,15 +28,9 @@ export async function POST(req: NextRequest) {
   let userId: number | undefined;
   if (idToken) {
     try {
-      const { sub } = await cognitoVerifier.verify(idToken);
-      const { id } = await getUserByCognitoSub(sub);
-      userId = id;
+      userId = (await getUserByCognitoToken(idToken)).id;
     } catch (e) {
-      console.error("Cognito error: ", e);
-      return Response.json(
-        { error: "Failed to get user information." },
-        { status: 502 },
-      );
+      return getUserByCognitoTokenErrorHandle(e);
     }
   }
 

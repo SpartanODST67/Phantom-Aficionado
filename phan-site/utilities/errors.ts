@@ -3,4 +3,6 @@ export enum AuthError {
   BadResponse = 2,
   MissingToken = 3,
   BadToken = 4,
+  ExpiredToken = 5,
+  UserSyncFailed = 6,
 }

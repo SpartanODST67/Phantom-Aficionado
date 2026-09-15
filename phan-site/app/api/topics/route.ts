@@ -1,11 +1,10 @@
-import { COGNITO_ID_TOKEN_KEY, cognitoVerifier } from "@/utilities/cognito";
+import { COGNITO_ID_TOKEN_KEY } from "@/utilities/cognito";
 import {
-  createTopic,
-  getTopic,
-  getTopicList,
-  getUserByCognitoSub,
-} from "@/utilities/postgre/db";
-import { NextRequest } from "next/server";
+  getUserByCognitoToken,
+  getUserByCognitoTokenErrorHandle,
+} from "@/utilities/getUserWithCognitoToken";
+import { createTopic, getTopic, getTopicList } from "@/utilities/postgre/db";
+import { NextRequest, NextResponse } from "next/server";
 import z from "zod";
 
 export async function GET(req: NextRequest) {
@@ -52,22 +51,19 @@ export async function POST(req: NextRequest) {
   const validation = RequestJsonSchema.safeParse(await req.json());
   if (validation.error) {
     console.error("Invalid post request: ", validation.error);
-    return Response.json({ error: "Invalid body params." }, { status: 500 });
+    return NextResponse.json(
+      { error: "Invalid body params." },
+      { status: 500 },
+    );
   }
 
   const cognitoToken = req.cookies.get(COGNITO_ID_TOKEN_KEY)?.value;
   let creatorId: number | undefined;
   if (cognitoToken) {
     try {
-      const { sub } = await cognitoVerifier.verify(cognitoToken);
-      const { id } = await getUserByCognitoSub(sub);
-      creatorId = id;
+      creatorId = (await getUserByCognitoToken(cognitoToken)).id;
     } catch (e) {
-      console.error("Cognito error: ", e);
-      return Response.json(
-        { error: "Failed to fetch user information." },
-        { status: 500 },
-      );
+      return getUserByCognitoTokenErrorHandle(e);
     }
   }
 
@@ -75,9 +71,15 @@ export async function POST(req: NextRequest) {
   try {
     const topicId = await createTopic(topicTitle, creatorId);
     if (!topicId) throw new Error("Failed to create topic");
-    return Response.redirect(new URL(`/forum/${topicId}?page=1`, req.url), 303);
+    return NextResponse.redirect(
+      new URL(`/forum/${topicId}?page=1`, req.url),
+      303,
+    );
   } catch (e) {
     console.error("Failed to create topic: ", e);
-    return Response.json({ error: "Failed to create topic." }, { status: 500 });
+    return NextResponse.json(
+      { error: "Failed to create topic." },
+      { status: 500 },
+    );
   }
 }

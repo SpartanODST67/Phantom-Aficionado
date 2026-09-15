@@ -1,11 +1,14 @@
-import { COGNITO_ID_TOKEN_KEY, cognitoVerifier } from "@/utilities/cognito";
+import { COGNITO_ID_TOKEN_KEY } from "@/utilities/cognito";
+import {
+  getUserByCognitoToken,
+  getUserByCognitoTokenErrorHandle,
+} from "@/utilities/getUserWithCognitoToken";
 import {
   createPost,
   getPosts,
   getTopicPageNumber,
-  getUserByCognitoSub,
 } from "@/utilities/postgre/db";
-import { NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import z from "zod";
 
 export async function GET(req: NextRequest) {
@@ -63,7 +66,7 @@ export async function POST(req: NextRequest) {
   const validation = RequestJsonSchema.safeParse(await req.json());
   if (validation.error) {
     console.error("Post submission validation error ", validation.error);
-    return Response.json(
+    return NextResponse.json(
       { error: "Invalid post request params." },
       { status: 400 },
     );
@@ -73,15 +76,9 @@ export async function POST(req: NextRequest) {
   let posterId: number | undefined;
   if (cognitoToken) {
     try {
-      const { sub } = await cognitoVerifier.verify(cognitoToken);
-      const { id } = await getUserByCognitoSub(sub);
-      posterId = id;
+      posterId = (await getUserByCognitoToken(cognitoToken)).id;
     } catch (e) {
-      console.error("Cognito error: ", e);
-      return Response.json(
-        { error: "Failed to retrieve user." },
-        { status: 500 },
-      );
+      return getUserByCognitoTokenErrorHandle(e);
     }
   }
 
@@ -100,12 +97,12 @@ export async function POST(req: NextRequest) {
 
     const page = await getTopicPageNumber(topicId, postsPerPage);
 
-    return Response.redirect(
+    return NextResponse.redirect(
       new URL(`/forum/${topicId}?page=${page}`, req.nextUrl).toString(),
     );
   } catch (e) {
     console.error("Failed to find the page of post: ", e);
-    return Response.json(
+    return NextResponse.json(
       { warnings: "Failed to find page where post lives." },
       { status: 200 },
     );

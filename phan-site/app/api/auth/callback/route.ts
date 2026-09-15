@@ -76,16 +76,25 @@ export async function GET(request: NextRequest) {
     }
 
     const { id_token: idToken } = tokens;
+    let cognitoData;
     try {
-      const { "cognito:username": username, sub } =
-        await cognitoVerifier.verify(idToken);
-      if ((await getUserByCognitoSub(sub)) == null) {
-        await createUserWithCognito(username, sub);
-      }
+      cognitoData = await cognitoVerifier.verify(idToken);
     } catch (e) {
       console.error("Cognito error: ", e);
       return NextResponse.redirect(
         new URL(`/profile?authError=${AuthError.BadToken}`, request.url),
+      );
+    }
+
+    try {
+      const { "cognito:username": username, sub } = cognitoData;
+      if ((await getUserByCognitoSub(sub)) == null) {
+        await createUserWithCognito(username, sub);
+      }
+    } catch (e) {
+      console.error("Failed to sync users with cognito: ", e);
+      return NextResponse.redirect(
+        new URL(`/profile?authError=${AuthError.UserSyncFailed}`, request.url),
       );
     }
 
