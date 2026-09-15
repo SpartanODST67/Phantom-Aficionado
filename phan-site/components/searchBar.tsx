@@ -17,13 +17,17 @@ export function SearchBar() {
     (e: SubmitEvent<HTMLFormElement>) => {
       e.preventDefault();
       e.stopPropagation();
+      const searchParams = new URLSearchParams(params);
+
       if (!value) {
-        router.replace("/forum");
+        searchParams.delete("search");
+        router.replace(`/forum?${searchParams.toString()}`);
         return;
       }
+      searchParams.set("search", value);
 
-      console.log(`/forum?search=${encodeURIComponent(value)}`);
-      router.replace(`/forum?search=${encodeURIComponent(value)}`);
+      console.log(`/forum?${searchParams.toString()}`);
+      router.replace(`/forum?${searchParams.toString()}`);
     },
     [value, router],
   );
@@ -32,7 +36,11 @@ export function SearchBar() {
     <div className="flex flex-col w-full justify-start">
       {search && (
         <button
-          onClick={() => router.replace("/forum")}
+          onClick={() => {
+            const searchParams = new URLSearchParams(params);
+            searchParams.delete("search");
+            router.replace(`/forum?${searchParams.toString()}`);
+          }}
           className="bg-none w-fit text-cyan-400 underline"
         >
           Clear search

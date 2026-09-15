@@ -9,6 +9,7 @@ import Button from "@/components/button";
 import { ForumContentCreationModal } from "@/components/createForumContentModal";
 import { createTopic } from "@/utilities/apiRequests/createTopic";
 import { useRouter } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
 
 export function Topics() {
   const router = useRouter();
@@ -51,37 +52,37 @@ export function Topics() {
 function TopicList() {
   const params = useSearchParams();
   const searchString = params.get("search");
-  const [isLoading, setIsLoading] = useState(true);
-  const [isError, setIsError] = useState(false);
-  const [topics, setTopics] = useState<TopicData[] | null>(null);
+  let numTopics = Number.parseInt(params.get("numTopics") ?? "10");
+  numTopics = Number.isNaN(numTopics) ? 10 : numTopics;
+  numTopics = Math.max(1, numTopics);
+
+  //This cache isn't all too helpful considering we end up refreshing and clearing the memory anyway.
+  const topicsData = useQuery({
+    queryKey: ["topics", searchString, numTopics],
+    queryFn: () => getTopics(searchString ?? undefined, numTopics ?? undefined),
+  });
 
   useEffect(() => {
-    setIsLoading(true); // eslint-disable-line react-hooks/set-state-in-effect
-    setIsError(false);
+    if (topicsData.status === "error") {
+      console.error("Failed to fetch topics: ", topicsData.error);
+    }
+  }, [topicsData]);
 
-    getTopics(searchString ?? undefined)
-      .then((r) => setTopics(r))
-      .catch((r) => {
-        console.error(r);
-        setIsError(true);
-      })
-      .finally(() => setIsLoading(false));
-  }, [searchString]);
-
-  if (isLoading) {
+  if (topicsData.status === "pending") {
     if (searchString)
       return <p>Searching for topics relating to {searchString}...</p>;
     return <p>Searching for topics...</p>;
   }
 
-  if (isError) return <p>Failed to fetch topics. Please try again later.</p>;
+  if (topicsData.status === "error")
+    return <p>Failed to fetch topics. Please try again later.</p>;
 
-  if (!topics || topics.length == 0)
+  if (!topicsData.data || topicsData.data.length == 0)
     return <p>No topics available. Maybe you can start the conversation!</p>;
 
   return (
     <div className="flex flex-col flex-1 min-h-0 overflow-y-auto gap-2">
-      {topics.map((t) => (
+      {topicsData.data.map((t) => (
         <Topic {...t} key={t.topicId} />
       ))}
     </div>
