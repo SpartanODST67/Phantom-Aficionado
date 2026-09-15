@@ -22,7 +22,7 @@ export async function GET(req: NextRequest) {
     (Number.parseInt(searchParams.get("page") ?? "1") ?? 1) - 1,
   );
   const numPostsPerPage =
-    Number.parseInt(searchParams.get("numPosts") ?? "10") ?? 10;
+    Number.parseInt(searchParams.get("postsPerPage") ?? "10") ?? 10;
 
   if (
     Number.isNaN(tId) ||
