@@ -217,7 +217,7 @@ function ResponseInput({ questionId }: { questionId: number }) {
     >
       <P5Border className="w-[65%] md:w-[50%] h-fit">
         <textarea
-          className="text-white w-full min-h-10 h-20 max-h-30 bg-black"
+          className="text-white w-full min-h-10 h-20 max-h-30 bg-black p-2"
           placeholder="Enter your response here..."
           value={comment}
           onChange={(e) => setComment(e.target.value)}
