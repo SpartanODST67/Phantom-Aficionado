@@ -45,3 +45,36 @@ body {
   color: transparent;
   display: inline-block;
 }
+
+.p5-checkbox {
+  --webkit-appearance: none;
+  appearance: none;
+  background-color: #fff;
+  margin: 0;
+
+  font: inherit;
+  color: var(--color-p5-gray);
+  width: 1em;
+  height: 1em;
+  border: 0.05em solid var(--color-p5-gray);
+  border-radius: 100%;
+
+  display: grid;
+  place-content: center;
+}
+
+.p5-checkbox::before {
+  content: "";
+  width: 1.5em;
+  height: 1.5em;
+  transform: scale(0);
+  transition: 50ms transform ease-in-out;
+  box-shadow: inset 1em 1em var(--color-p5-maroon);
+
+  transform-origin: bottom left;
+  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+}
+
+.p5-checkbox:checked::before {
+  transform: scale(1);
+}

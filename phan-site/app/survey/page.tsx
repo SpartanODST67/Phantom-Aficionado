@@ -225,22 +225,24 @@ function ResponseInput({ questionId }: { questionId: number }) {
         />
       </P5Border>
       <div className="flex flex-row justify-between px-2 gap-5">
-        <div className="flex flex-row gap-1">
+        <label className="flex flex-row gap-1 justify-center items-center">
           <input
             type="checkbox"
+            className="p5-checkbox"
             checked={response !== null && response === true}
             onChange={() => setResponse(true)}
           />
           <p className="font-bangers text-2xl text-stroke-black">Yes</p>
-        </div>
-        <div className="flex flex-row gap-1">
+        </label>
+        <label className="flex flex-row gap-1 justify-center items-center">
           <input
             type="checkbox"
+            className="p5-checkbox"
             checked={response !== null && response === false}
             onChange={() => setResponse(false)}
           />
           <p className="font-bangers text-2xl text-stroke-black">No</p>
-        </div>
+        </label>
       </div>
       <Button type="submit" className="p-2.5" disabled={response === null}>
         Submit
