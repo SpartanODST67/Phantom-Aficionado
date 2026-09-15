@@ -42,7 +42,12 @@ export default function TopicBody({
           Create Post
         </Button>
       </div>
-      <TopicPosts pages={pages} page={curPage} topicId={topicData.topicId} />
+      <TopicPosts
+        pages={pages}
+        page={curPage}
+        topicId={topicData.topicId}
+        postsPerPage={postsPerPage}
+      />
       {isModalOpen && (
         <ForumContentCreationModal
           contentNoun="post"
@@ -58,6 +63,8 @@ export default function TopicBody({
           }) => createPost(topicId, content)}
           contentVariable={"content"}
           additionalContentCreationData={{ topicId: topicData.topicId }}
+          //The cache invalidation isn't actually needed since we just refresh the page which clears the memory, duh.
+          invalidateQueryKey={["topicPosts", topicData.topicId]}
           onCreationSuccess={(data) => {
             if (data?.url) {
               const destination = new URL(data.url);
@@ -86,14 +93,16 @@ function TopicPosts({
   page,
   pages,
   topicId,
+  postsPerPage = 10,
 }: Readonly<{
   page: number;
   pages: number;
   topicId: number;
+  postsPerPage?: number;
 }>) {
   return (
     <>
-      <PostList page={page} topicId={topicId} />
+      <PostList page={page} topicId={topicId} postsPerPage={postsPerPage} />
       <PageNav curPage={page} totalPages={pages} topicId={topicId} />
     </>
   );

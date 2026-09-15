@@ -1,4 +1,8 @@
-import { UseMutateFunction, useMutation } from "@tanstack/react-query";
+import {
+  UseMutateFunction,
+  useMutation,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { Check, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import {
@@ -25,6 +29,7 @@ export interface ForumContentCreationModalProps<V, D = void> {
   creationFn: (variables: V) => Promise<D>;
   contentVariable: keyof V;
   additionalContentCreationData: Partial<V>;
+  invalidateQueryKey?: unknown[];
   onCreationSuccess: (data: D) => void;
   onCreationFailure: (error: Error) => void;
 }
@@ -37,30 +42,27 @@ export function ForumContentCreationModal<V, D = void>({
   creationFn,
   contentVariable,
   additionalContentCreationData,
+  invalidateQueryKey = [],
   onCreationSuccess,
   onCreationFailure,
 }: Readonly<ForumContentCreationModalProps<V, D>>) {
   const [page, setPage] = useState(1);
   const [content, setContent] = useState("");
+  const queryClient = useQueryClient();
 
-  const router = useRouter();
   const creationMutation = useMutation({
     mutationFn: creationFn,
+    mutationKey: ["contentCreation", contentNoun],
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: invalidateQueryKey });
+      onCreationSuccess(data);
+    },
+    onError: (error) => onCreationFailure(error),
   });
 
   const closeModal = useCallback(() => {
     if (creationMutation.status !== "pending") setIsOpen(false);
-  }, [creationMutation.status]);
-
-  useEffect(() => {
-    if (creationMutation.status === "success") {
-      onCreationSuccess(creationMutation.data);
-    }
-
-    if (creationMutation.status === "error") {
-      onCreationFailure(creationMutation.error);
-    }
-  }, [creationMutation.status, creationMutation.data, creationMutation.error]);
+  }, [creationMutation]);
 
   const modalContent = useMemo(() => {
     switch (page) {

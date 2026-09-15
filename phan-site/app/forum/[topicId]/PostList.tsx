@@ -4,40 +4,41 @@ import { P5Border } from "@/components/p5Border";
 import { getPosts } from "@/utilities/apiRequests/getPosts";
 import { cn } from "@/utilities/cn";
 import { Post as PostData } from "@/utilities/types";
-import { JSX, useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { JSX, useEffect } from "react";
 
 export function PostList({
   topicId,
   page,
-}: Readonly<{ topicId: number; page: number }>) {
-  const [isLoading, setIsLoading] = useState(true);
-  const [isError, setIsError] = useState(false);
-  const [posts, setPosts] = useState<PostData[] | null>(null);
+  postsPerPage = 10,
+}: Readonly<{ topicId: number; page: number; postsPerPage?: number }>) {
+  const postsData = useQuery({
+    queryKey: ["topicPosts", topicId, page, postsPerPage],
+    queryFn: () => getPosts(topicId, page, postsPerPage),
+  });
 
   useEffect(() => {
-    setIsLoading(true); //eslint-disable-line react-hooks/set-state-in-effect
-
-    getPosts(topicId, page, 10)
-      .then((r) => setPosts(r))
-      .catch(() => setIsError(true))
-      .finally(() => setIsLoading(false));
-  }, [topicId, page]);
+    if (postsData.status === "error") {
+      console.error("Failed to fetch posts: ", postsData.error);
+    }
+  }, [postsData]);
 
   let content: JSX.Element | JSX.Element[];
 
-  if (isLoading) content = <p>Finding what people are saying...</p>;
-  else if (isError)
+  if (postsData.status === "pending")
+    content = <p>Finding what people are saying...</p>;
+  else if (postsData.status === "error")
     content = (
       <p>Failed to fetch posts for this topic. Please try again later.</p>
     );
-  else if (!posts || posts.length == 0)
+  else if (!postsData.data || postsData.data.length == 0)
     content = (
       <p>
         It&apos;s pretty quiet in here. What if you started the conversation?
       </p>
     );
   else
-    content = posts.map((p, i) => (
+    content = postsData.data.map((p, i) => (
       <Post {...p} altColor={i % 2 == 1} key={i} />
     ));
 

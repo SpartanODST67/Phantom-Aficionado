@@ -1,8 +1,10 @@
+import { Post as PostData } from "@/utilities/types";
+
 export async function getPosts(
   topicId: number,
   page: number,
   postsPerPage = 10,
-) {
+): Promise<PostData[]> {
   const searchParams = new URLSearchParams();
   searchParams.set("topicId", topicId.toString());
   searchParams.set("page", page.toString());
