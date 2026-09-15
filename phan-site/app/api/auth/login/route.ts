@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
   const { domain, clientId, appUrl } = envVariables;
 
   const loginMode = request.nextUrl.searchParams.get("mode") ?? "login";
-  if (loginMode != "login" || "signup") {
+  if (loginMode != "login" && loginMode != "signup") {
     return NextResponse.json({ error: "Invalid login mode." }, { status: 400 });
   }
   const loginPath = loginMode == "login" ? "/login" : "/signup";
