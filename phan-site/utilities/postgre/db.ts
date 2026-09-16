@@ -178,20 +178,16 @@ export async function getSurveyQuestionHighlights(
 }
 
 export async function getSurveyResponseCounts(question_id: number) {
-  const { rows } = await dbPool.query<SurveyAnswers>(
-    "SELECT * FROM survey_answers WHERE question_id = $1",
+  const { rows } = await dbPool.query<{
+    totalAnswers: number;
+    yesCount: number;
+    noCount: number;
+  }>(
+    'SELECT COUNT(*)::integer AS "totalAnswers", (COUNT(*) FILTER (WHERE response = true))::integer AS "yesCount", (COUNT(*) FILTER (WHERE response = false))::integer AS "noCount" FROM survey_answers WHERE question_id = $1',
     [question_id],
   );
 
-  const totalAnswers = rows.length;
-  const yesCount = rows.filter((r) => r.response).length;
-  const noCount = totalAnswers - yesCount;
-
-  return {
-    totalAnswers,
-    yesCount,
-    noCount,
-  };
+  return rows[0];
 }
 
 export async function answerSurveyQuestion(
