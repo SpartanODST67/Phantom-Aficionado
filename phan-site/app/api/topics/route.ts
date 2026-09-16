@@ -35,7 +35,7 @@ export async function GET(req: NextRequest) {
     const data = await getTopicList(searchString, limit);
     return Response.json(data, { status: 200 });
   } catch (e) {
-    console.error("Failed to fetch topic list.");
+    console.error("Failed to fetch topic list.", e);
     return Response.json(
       { error: "Failed to fetch topic list." },
       { status: 500 },

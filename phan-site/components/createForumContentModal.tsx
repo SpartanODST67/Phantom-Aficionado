@@ -4,12 +4,10 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { Check, X } from "lucide-react";
-import { useRouter } from "next/navigation";
 import {
   Dispatch,
   SetStateAction,
   useCallback,
-  useEffect,
   useMemo,
   useState,
 } from "react";
@@ -62,7 +60,7 @@ export function ForumContentCreationModal<V, D = void>({
 
   const closeModal = useCallback(() => {
     if (creationMutation.status !== "pending") setIsOpen(false);
-  }, [creationMutation]);
+  }, [creationMutation, setIsOpen]);
 
   const modalContent = useMemo(() => {
     switch (page) {
@@ -101,7 +99,17 @@ export function ForumContentCreationModal<V, D = void>({
             return <ContentCreationSuccess contentNoun={contentNoun} />;
         }
     }
-  }, [page, content, creationMutation.status]);
+  }, [
+    page,
+    content,
+    creationMutation.status,
+    additionalContentCreationData,
+    contentNoun,
+    contentVariable,
+    creationMutation.mutate,
+    inputPlaceholder,
+    inputType,
+  ]);
 
   return (
     <div

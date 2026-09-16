@@ -29,7 +29,7 @@ export function SearchBar() {
       console.log(`/forum?${searchParams.toString()}`);
       router.replace(`/forum?${searchParams.toString()}`);
     },
-    [value, router],
+    [value, router, params],
   );
 
   return (

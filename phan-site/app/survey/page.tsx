@@ -194,7 +194,7 @@ function ResponseInput({ questionId }: { questionId: number }) {
     if (mutation.status === "error") {
       console.error("Failed to submit suvery response: ", mutation.error);
     }
-  }, [mutation.status]);
+  }, [mutation]);
 
   if (mutation.status === "error")
     return (
