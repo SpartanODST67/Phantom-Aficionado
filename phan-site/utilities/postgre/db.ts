@@ -22,7 +22,7 @@ export async function getTopicList(
   limit = 10,
 ): Promise<Topic[]> {
   let query =
-    'SELECT t.id, t.title, t.create_time, t.creator_id, COUNT(p.id) as "posts", MAX(p.create_time) as "last_post" FROM topics t LEFT JOIN posts p ON t.id = p.topic_id';
+    'SELECT t.id, t.title, t.create_time, t.creator_id, COUNT(p.id)::integer as "posts", MAX(p.create_time) as "last_post" FROM topics t LEFT JOIN posts p ON t.id = p.topic_id';
   if (searchString) query += " WHERE t.title ILIKE '%' || $1 || '%'";
   query += ` GROUP BY t.id ORDER BY posts DESC, last_post DESC, t.create_time DESC LIMIT ${searchString ? "$2" : "$1"}`;
 
@@ -36,7 +36,7 @@ export async function getTopicList(
 
 export async function getTopic(topicId: number): Promise<Topic | null> {
   const res = await dbPool.query<TopicsWithPostGroup>(
-    'SELECT t.id, t.title, t.create_time, t.creator_id, COUNT(p.id) as "posts", MAX(p.create_time) as "last_post" FROM topics t LEFT JOIN posts p ON t.id = p.topic_id WHERE t.id = $1 GROUP BY t.id LIMIT 1',
+    'SELECT t.id, t.title, t.create_time, t.creator_id, COUNT(p.id)::integer as "posts", MAX(p.create_time) as "last_post" FROM topics t LEFT JOIN posts p ON t.id = p.topic_id WHERE t.id = $1 GROUP BY t.id LIMIT 1',
     [topicId],
   );
   if (res.rows.length === 0) return null;
@@ -256,7 +256,7 @@ export async function getTopicPageNumber(
   postsPerPage = clamp(1, postsPerPage, 100);
 
   const { rows } = await dbPool.query<{ page_count: number }>(
-    'SELECT CEIL(COUNT(*)::numeric / $1) as "page_count" FROM posts GROUP BY posts.topic_id HAVING posts.topic_id = $2',
+    'SELECT CEIL(COUNT(*)::integer / $1) as "page_count" FROM posts GROUP BY posts.topic_id HAVING posts.topic_id = $2',
     [postsPerPage, topicId],
   );
 
