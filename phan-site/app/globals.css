@@ -23,6 +23,14 @@
   .text-stroke-black {
     -webkit-text-stroke: 1px var(--color-p5-black);
   }
+
+  .text-stroke-red {
+    -webkit-text-stroke: 1px var(--color-p5-red);
+  }
+
+  .text-stroke-red-bold {
+    -webkit-text-stroke: 2px var(--color-p5-red);
+  }
 }
 
 @media (prefers-color-scheme: dark) {

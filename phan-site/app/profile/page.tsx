@@ -1,11 +1,17 @@
+import { ErrorAlert } from "@/components/errorAlert";
 import MainContent from "@/components/mainContent";
 import NavButton, { HomeButton } from "@/components/navButton";
 import { BackgroundAlternative } from "@/components/p5Background";
 import { P5Border } from "@/components/p5Border";
 import { auth, Session } from "@/utilities/auth";
+import { AuthError, isAuthError } from "@/utilities/errors";
 
-export default async function Page() {
+export default async function Page({
+  searchParams,
+}: Readonly<{ searchParams: Promise<{ authError?: string }> }>) {
   const session = await auth();
+  const { authError } = await searchParams;
+  const err = Number.parseInt(authError ?? "");
 
   return (
     <div className="flex flex-1 relative w-screen min-h-0 overflow-hidden">
@@ -13,6 +19,7 @@ export default async function Page() {
         <div className="flex flex-col gap-2 items-start justify-start">
           <HomeButton />
           <ProfileContent session={session} />
+          {isAuthError(err) && <ProfileError authError={err} />}
         </div>
       </MainContent>
       <BackgroundAlternative />
@@ -60,4 +67,22 @@ function ProfileContent({ session }: { session: Session | null }) {
       </div>
     </P5Border>
   );
+}
+
+function ProfileError({ authError }: { authError: AuthError }) {
+  const msg = (() => {
+    switch (authError) {
+      default:
+      case AuthError.BadCallback:
+      case AuthError.BadResponse:
+      case AuthError.MissingToken:
+      case AuthError.BadToken:
+      case AuthError.UserSyncFailed:
+        return "An issue occured when signing in.";
+      case AuthError.ExpiredToken:
+        return "Your session expired. Please sign in again.";
+    }
+  })();
+
+  return <ErrorAlert errorMsg={msg} />;
 }
