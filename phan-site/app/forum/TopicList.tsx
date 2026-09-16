@@ -10,6 +10,7 @@ import { ForumContentCreationModal } from "@/components/createForumContentModal"
 import { createTopic } from "@/utilities/apiRequests/createTopic";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
+import { ErrorAlert } from "@/components/errorAlert";
 
 export function Topics() {
   const router = useRouter();
@@ -75,7 +76,9 @@ function TopicList() {
   }
 
   if (topicsData.status === "error")
-    return <p>Failed to fetch topics. Please try again later.</p>;
+    return (
+      <ErrorAlert errorMsg="Failed to fetch topics. Please try again later." />
+    );
 
   if (!topicsData.data || topicsData.data.length == 0)
     return <p>No topics available. Maybe you can start the conversation!</p>;

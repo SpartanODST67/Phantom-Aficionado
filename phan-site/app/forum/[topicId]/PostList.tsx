@@ -1,5 +1,6 @@
 "use client";
 
+import { ErrorAlert } from "@/components/errorAlert";
 import { P5Border } from "@/components/p5Border";
 import { getPosts } from "@/utilities/apiRequests/getPosts";
 import { cn } from "@/utilities/cn";
@@ -29,7 +30,7 @@ export function PostList({
     content = <p>Finding what people are saying...</p>;
   else if (postsData.status === "error")
     content = (
-      <p>Failed to fetch posts for this topic. Please try again later.</p>
+      <ErrorAlert errorMsg="Failed to fetch posts for this topic. Please try again later." />
     );
   else if (!postsData.data || postsData.data.length == 0)
     content = (

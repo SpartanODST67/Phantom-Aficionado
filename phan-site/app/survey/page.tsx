@@ -11,6 +11,7 @@ import Button from "@/components/button";
 import { answerSurvey } from "@/utilities/apiRequests/answerSurvey";
 import { getSurveyComments } from "@/utilities/apiRequests/getSurveyComments";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { ErrorAlert } from "@/components/errorAlert";
 
 export default function SurveyView() {
   return (
@@ -197,9 +198,7 @@ function ResponseInput({ questionId }: { questionId: number }) {
 
   if (mutation.status === "error")
     return (
-      <div>
-        Something went wrong submitting your response. Please try again later.
-      </div>
+      <ErrorAlert errorMsg="Something went wrong submitting your response. Please try again later." />
     );
 
   if (mutation.status === "pending") return <div>Submitting...</div>;
