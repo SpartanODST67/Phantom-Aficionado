@@ -39,7 +39,7 @@ function QuestionBox() {
 
   if (questionQuery.status === "error") {
     return (
-      <h1>Failed to fetch survey questionnaire. Please try again later.</h1>
+      <ErrorAlert errorMsg="Failed to fetch survey questionnaire. Please try again later." />
     );
   }
 
