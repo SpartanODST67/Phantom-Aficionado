@@ -1,4 +1,4 @@
-import { Topic } from "../types";
+import { Topic, TopicValidation } from "../types";
 
 export async function getTopics(
   searchString?: string,
@@ -15,8 +15,16 @@ export async function getTopics(
   }
 
   const json = await response.json();
+  const validation = TopicValidation.array().safeParse(json);
 
-  return json;
+  if (validation.success) {
+    return validation.data;
+  }
+
+  console.error("Recieved malformed topic data list: ", validation.error);
+  throw new Error("Recieved malformed topic data list", {
+    cause: validation.error,
+  });
 }
 
 export async function getTopic(topicId: string): Promise<Topic> {
@@ -29,6 +37,12 @@ export async function getTopic(topicId: string): Promise<Topic> {
   }
 
   const json = await response.json();
+  const validation = TopicValidation.safeParse(json);
 
-  return json;
+  if (validation.success) {
+    return validation.data;
+  }
+
+  console.error("Recieved malformed topic data: ", validation.error);
+  throw new Error("Recieved malformed topic data: ", validation.error);
 }

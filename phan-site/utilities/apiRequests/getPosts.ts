@@ -1,4 +1,4 @@
-import { Post as PostData } from "@/utilities/types";
+import { Post as PostData, PostDataValidation } from "@/utilities/types";
 
 export async function getPosts(
   topicId: number,
@@ -14,6 +14,10 @@ export async function getPosts(
   if (!response.ok) throw new Error("Failed to fetch posts.");
 
   const json = await response.json();
+  const validation = PostDataValidation.array().safeParse(json);
 
-  return json;
+  if (validation.success) return validation.data;
+
+  console.error("Recieved malformed post data: ", validation.error);
+  throw new Error("Recieved malformed post data", { cause: validation.error });
 }

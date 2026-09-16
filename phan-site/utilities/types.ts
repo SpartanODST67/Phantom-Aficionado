@@ -10,6 +10,12 @@ export const SurveyQuestionValidation = z.object({
 });
 export type SurveyQuestion = z.infer<typeof SurveyQuestionValidation>;
 
+export const SurveyCommentValidation = z.object({
+  poster: z.string(),
+  comment: z.string(),
+});
+export type SurveyComment = z.infer<typeof SurveyCommentValidation>;
+
 export const TopicValidation = z.object({
   title: z.string(),
   topicId: z.number(),
