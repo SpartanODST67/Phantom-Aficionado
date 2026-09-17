@@ -3,17 +3,27 @@ import { CognitoJwtVerifier } from "aws-jwt-verify";
 export const COGNITO_ID_TOKEN_KEY = "cognito-id-token" as const;
 export const CONGITO_OAUTH_STATE_KEY = "cognito-oauth-state" as const;
 
-const { COGNITO_USER_POOL_ID: userPoolId, COGNITO_CLIENT_ID: clientId } =
-  process.env;
+function createCognitoVerifier(userPoolId: string, clientId: string) {
+  return CognitoJwtVerifier.create({
+    userPoolId,
+    tokenUse: "id",
+    clientId,
+  });
+}
 
-if (!userPoolId || !clientId)
-  throw new Error("Cognito environment variables missing.");
+let cognitoVerifier: ReturnType<typeof createCognitoVerifier> | undefined;
 
-export const cognitoVerifier = CognitoJwtVerifier.create({
-  userPoolId,
-  tokenUse: "id",
-  clientId,
-});
+export function getCognitoVerifier() {
+  const { COGNITO_USER_POOL_ID: userPoolId, COGNITO_CLIENT_ID: clientId } =
+    process.env;
+
+  if (!userPoolId || !clientId)
+    throw new Error("Cognito environment variables missing.");
+
+  cognitoVerifier ??= createCognitoVerifier(userPoolId, clientId);
+
+  return cognitoVerifier;
+}
 
 export function getCognitoEnvironmentVariables() {
   const {

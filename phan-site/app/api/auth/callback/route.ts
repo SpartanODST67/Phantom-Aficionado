@@ -1,8 +1,8 @@
 import {
   COGNITO_ID_TOKEN_KEY,
-  cognitoVerifier,
   CONGITO_OAUTH_STATE_KEY,
   getCognitoEnvironmentVariables,
+  getCognitoVerifier,
 } from "@/utilities/cognito";
 import { AuthError } from "@/utilities/errors";
 import {
@@ -78,7 +78,7 @@ export async function GET(request: NextRequest) {
     const { id_token: idToken } = tokens;
     let cognitoData;
     try {
-      cognitoData = await cognitoVerifier.verify(idToken);
+      cognitoData = await getCognitoVerifier().verify(idToken);
     } catch (e) {
       console.error("Cognito error: ", e);
       return NextResponse.redirect(

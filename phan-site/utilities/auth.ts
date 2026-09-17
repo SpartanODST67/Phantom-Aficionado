@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import { cognitoVerifier } from "./cognito";
+import { getCognitoVerifier } from "./cognito";
 
 export interface Session {
   userId: string;
@@ -12,7 +12,7 @@ export async function auth(): Promise<Session | null> {
   if (!idToken) return null;
 
   try {
-    const payload = await cognitoVerifier.verify(idToken);
+    const payload = await getCognitoVerifier().verify(idToken);
     const email = typeof payload.email === "string" ? payload.email : undefined;
 
     return {

@@ -1,10 +1,10 @@
 import { JwtExpiredError } from "aws-jwt-verify/error";
-import { COGNITO_ID_TOKEN_KEY, cognitoVerifier } from "./cognito";
+import { COGNITO_ID_TOKEN_KEY, getCognitoVerifier } from "./cognito";
 import { getUserByCognitoSub } from "./postgre/db";
 import { NextResponse } from "next/server";
 
 export async function getUserByCognitoToken(cognitoToken: string) {
-  const { sub } = await cognitoVerifier.verify(cognitoToken);
+  const { sub } = await getCognitoVerifier().verify(cognitoToken);
   return await getUserByCognitoSub(sub);
 }
 
