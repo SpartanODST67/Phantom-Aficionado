@@ -86,7 +86,7 @@ function TopicList() {
     return <p>No topics available. Maybe you can start the conversation!</p>;
 
   return (
-    <div className="flex flex-col flex-1 min-h-0 overflow-y-auto gap-2">
+    <div className="flex flex-col flex-1 min-h-0 overflow-y-auto overflow-x-hidden gap-2">
       {topicsData.data.map((t) => (
         <Topic {...t} key={t.topicId} />
       ))}
