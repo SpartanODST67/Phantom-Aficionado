@@ -1,16 +1,30 @@
 import { cn } from "@/utilities/cn";
 import { P5Border } from "./p5Border";
 import { Dispatch, SetStateAction } from "react";
+import Link from "next/link";
+import Button from "./button";
 
 export function RulesLink({
   className,
-}: Readonly<{ className?: string | undefined }>) {
+  setModalOpen,
+}: Readonly<{
+  className?: string | undefined;
+  setModalOpen?: Dispatch<SetStateAction<boolean>>;
+}>) {
+  if (setModalOpen)
+    return (
+      <Button onClick={() => setModalOpen(true)} className={className}>
+        Rules
+      </Button>
+    );
+
   return (
-    <button
+    <Link
+      href="/?rulesOpen=true"
       className={cn("text-cyan-400 font-bold uppercase underline", className)}
     >
       rules
-    </button>
+    </Link>
   );
 }
 

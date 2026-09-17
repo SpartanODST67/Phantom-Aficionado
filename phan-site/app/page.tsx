@@ -1,6 +1,5 @@
 "use client";
 
-import Button from "@/components/button";
 import MainContent from "@/components/mainContent";
 import {
   ForumButton,
@@ -8,11 +7,16 @@ import {
   SurveyButton,
 } from "@/components/navButton";
 import { Background } from "@/components/p5Background";
-import { RulesModal } from "@/components/rulesText";
+import { RulesLink, RulesModal } from "@/components/rulesText";
+import { useSearchParams } from "next/navigation";
 import { Dispatch, SetStateAction, useState } from "react";
 
 export default function Home() {
-  const [rulesModalOpen, setRulesModalOpen] = useState(false);
+  const params = useSearchParams();
+  const rulesOpen = params.get("rulesOpen");
+  const [rulesModalOpen, setRulesModalOpen] = useState(
+    rulesOpen?.toLowerCase() === "true",
+  );
   return (
     <div className="flex flex-1 relative w-full h-full overflow-hidden">
       <MainContent className="flex flex-col flex-1 w-full h-full mt-28 gap-8 z-1">
@@ -69,9 +73,10 @@ function Nav({
       <ProfileButton />
       <ForumButton className="ml-8 md:ml-0" />
       <SurveyButton className="ml-1 md:ml-0" />
-      <Button onClick={() => setRulesModalOpen(true)} className="ml-7 md:ml-0">
-        Rules
-      </Button>
+      <RulesLink
+        setModalOpen={() => setRulesModalOpen(true)}
+        className="ml-7 md:ml-0"
+      />
     </div>
   );
 }
