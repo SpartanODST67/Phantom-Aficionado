@@ -21,7 +21,7 @@ export async function GET(req: NextRequest) {
       return Response.json(data);
     } catch (e) {
       console.error("Failed to get topic data.", e);
-      return;
+      return Response.json({ error: "Failed to get topic." }, { status: 500 });
     }
   }
 
@@ -29,7 +29,7 @@ export async function GET(req: NextRequest) {
   const limit = Number.parseInt(searchParams.get("limit") ?? "10");
   if (Number.isNaN(limit))
     return Response.json({ error: "Invalid limit number." }, { status: 400 });
-  if (limit == 0) return [];
+  if (limit == 0) return Response.json([], { status: 200 });
 
   try {
     const data = await getTopicList(searchString, limit);
