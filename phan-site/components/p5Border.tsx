@@ -45,6 +45,7 @@ export function P5Border({
     >
       <div
         ref={innerRef}
+        className="h-full min-h-0"
         style={{
           transform: `skew(${skew}deg, ${skew}deg)`,
         }}
