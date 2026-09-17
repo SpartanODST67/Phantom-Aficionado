@@ -9,9 +9,17 @@ import {
 import { Background } from "@/components/p5Background";
 import { RulesLink, RulesModal } from "@/components/rulesText";
 import { useSearchParams } from "next/navigation";
-import { Dispatch, SetStateAction, useState } from "react";
+import { Dispatch, SetStateAction, Suspense, useState } from "react";
 
 export default function Home() {
+  return (
+    <Suspense fallback={null}>
+      <HomeContent />
+    </Suspense>
+  );
+}
+
+function HomeContent() {
   const params = useSearchParams();
   const rulesOpen = params.get("rulesOpen");
   const [rulesModalOpen, setRulesModalOpen] = useState(

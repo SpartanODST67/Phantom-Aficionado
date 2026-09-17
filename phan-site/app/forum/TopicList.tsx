@@ -3,7 +3,7 @@
 import { P5Border } from "@/components/p5Border";
 import { Topic as TopicData } from "@/utilities/types";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { getTopics } from "@/utilities/apiRequests/getTopics";
 import Button from "@/components/button";
 import { ForumContentCreationModal } from "@/components/createForumContentModal";
@@ -26,7 +26,9 @@ export function Topics() {
           Create Topic
         </Button>
       </div>
-      <TopicList />
+      <Suspense fallback={<p>Loading topics...</p>}>
+        <TopicList />
+      </Suspense>
       {isModalOpen && (
         <ForumContentCreationModal
           contentNoun="topic"

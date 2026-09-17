@@ -2,6 +2,7 @@ import { Background } from "@/components/p5Background";
 import MainContent from "@/components/mainContent";
 import { SearchBar } from "@/components/searchBar";
 import { HomeButton, ProfileButton } from "@/components/navButton";
+import { Suspense } from "react";
 
 export default function ForumLayout({
   children,
@@ -14,7 +15,9 @@ export default function ForumLayout({
         <div className="flex w-full justify-between">
           <HomeButton /> <ProfileButton />
         </div>
-        <SearchBar />
+        <Suspense fallback={null}>
+          <SearchBar />
+        </Suspense>
         {children}
       </MainContent>
       <Background />

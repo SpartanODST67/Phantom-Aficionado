@@ -2,6 +2,7 @@
 
 import { getTopic } from "@/utilities/postgre/db";
 import TopicBody from "./TopicBody";
+import { Suspense } from "react";
 
 export default async function Page({
   params,
@@ -24,5 +25,9 @@ export default async function Page({
   let postCount: number | undefined = Number.parseInt(postsPerPage ?? "");
   if (Number.isNaN(pageNum)) pageNum = undefined;
   if (Number.isNaN(postCount)) postCount = undefined;
-  return <TopicBody {...topicData} page={pageNum} postsPerPage={postCount} />;
+  return (
+    <Suspense fallback={null}>
+      <TopicBody {...topicData} page={pageNum} postsPerPage={postCount} />
+    </Suspense>
+  );
 }
